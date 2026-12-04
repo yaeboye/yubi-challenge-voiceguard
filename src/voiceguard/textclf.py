@@ -25,11 +25,9 @@ def features(text: str, char_n: tuple[int, int] = (2, 5), word_n: tuple[int, int
     for w in words:
         padded = f" {w} "
         for n in range(char_n[0], char_n[1] + 1):
-            for i in range(len(padded) - n + 1):
-                f["c:" + padded[i: i + n]] += 1
+            f.update(["c:" + padded[i: i + n] for i in range(len(padded) - n + 1)])
     for n in range(word_n[0], word_n[1] + 1):
-        for i in range(len(words) - n + 1):
-            f["w:" + " ".join(words[i: i + n])] += 1
+        f.update(["w:" + " ".join(words[i: i + n]) for i in range(len(words) - n + 1)])
     return f
 
 
@@ -50,12 +48,18 @@ class TfidfComplementNB:
     def _tfidf(self, f: Counter[str]) -> dict[str, float]:
         # sublinear tf * idf, L2-normalised separately per block (char / word)
         # so the many char n-grams cannot drown out the few word n-grams
-        v = {t: (1.0 + math.log(c)) * self.idf.get(t, 0.0) for t, c in f.items() if t in self.idf}
+        idf = self.idf
+        chars: dict[str, float] = {}
+        words: dict[str, float] = {}
+        for t, c in f.items():
+            i = idf.get(t)
+            if i is not None:
+                (chars if t[0] == "c" else words)[t] = (1.0 + math.log(c)) * i
         out: dict[str, float] = {}
-        for prefix in ("c:", "w:"):
-            block = {t: x for t, x in v.items() if t.startswith(prefix)}
+        for block in (chars, words):
             norm = math.sqrt(sum(x * x for x in block.values())) or 1.0
-            out.update({t: x / norm for t, x in block.items()})
+            for t, x in block.items():
+                out[t] = x / norm
         return out
 
     def fit(self, texts: Sequence[str], y: Sequence[Iterable[str]],

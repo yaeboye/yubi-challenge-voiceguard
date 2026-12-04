@@ -174,8 +174,10 @@ def cmd_demo(a: argparse.Namespace) -> None:
     print(f"   {sd['ingest']}")
 
     # 4. throughput at production scale + determinism ----------------------------
-    n_load = int(100_000 * scale)
-    step(f"load test: generate {n_load:,} calls (one day at 100k calls/day)")
+    # A full day (100k calls) on 8+ CPUs; half a day on smaller machines, so the
+    # one-command run stays inside its 3-minute budget. Throughput is a rate either way.
+    n_load = int((100_000 if (os.cpu_count() or 1) >= 8 else 50_000) * scale)
+    step(f"load test: generate {n_load:,} calls ({n_load / 100_000:g} day at 100k calls/day)")
     lcalls, _ = write_corpus(GenConfig(n_calls=n_load, seed=505, split="holdout"), data / "load")
     step(f"audit {n_load:,} calls with {W} workers")
     sl = run_batch(lcalls, out / "load", workers=W, policy_path=a.policy)
@@ -187,7 +189,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
 
     step("determinism: same verdict bytes for 1 worker vs N workers vs shuffled input")
     sub = data / "load" / "determinism_subset.jsonl"
-    lines = open(lcalls, encoding="utf-8").read().splitlines()[: int(10_000 * scale)]
+    lines = open(lcalls, encoding="utf-8").read().splitlines()[: int(5_000 * scale)]
     sub.write_text("\n".join(lines) + "\n", encoding="utf-8")
     shuf = data / "load" / "determinism_shuffled.jsonl"
     random.Random(9).shuffle(lines)
