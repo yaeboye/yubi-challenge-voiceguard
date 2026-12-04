@@ -100,7 +100,7 @@ Labelled synthetic corpora (5,000 calls each, about 50% containing at least one 
 | **blind3 (out-of-distribution)** | **written after rules were frozen; never tuned on** | **0.999** [0.997, 1.000] | **0.899** [0.888, 0.909] | **0.946** | **0.04%** |
 | stress | 100% adversarial (ASR noise, homoglyphs, leetspeak, stretching) | 0.994 | 0.991 | 0.992 | 0.60% |
 
-- **Throughput:** 100,000 calls in 15.4 s, about **6,500 calls/s**, p50 0.86 ms, p99 1.73 ms per call. That's about 5,600× headroom over 100k calls/day.
+- **Throughput:** 100,000 calls in 15.4 s, about **6,500 calls/s**, p50 0.86 ms, p99 1.73 ms per call. That's about 5,600× headroom over 100k calls/day. (On machines with fewer than 8 CPUs, `make run` replays half a day, 50k calls, to stay within its time budget; on a 4-vCPU GitHub runner the whole run takes about 100 s.)
 - **Cascade on blind3:** rules alone let 183 violating calls PASS silently. With the ML net, 115 do. The ML net sends 4.3% of clean synthetic calls to REVIEW; the per-label `THRESHOLDS` in `ml.py` are the cost knob.
 - **Ingest robustness:** with 2% malformed lines and 5% duplicate deliveries, 44 lines were quarantined and 107 duplicates dropped, and line conservation held.
 - Out-of-distribution recall is weakest on P02/P03 (novel paraphrases). That is where the ML and LLM tiers earn their keep. See `SUBMISSION.md §6–7`.

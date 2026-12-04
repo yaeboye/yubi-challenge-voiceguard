@@ -20,7 +20,7 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
 |---|---|---|
 | 1. Test splits built and scored **once with the code-freeze system**, before any tuning | `05b157b` | `results_baseline_ad919d2.json` |
 | 2. Tuned on `train/` + `val/` only (ML on real data, P02/P03/P04/P12 rules); `test/` scored **once** (v1) | `1e3722c` | `results_test_v1.json` |
-| 3. v1 showed the ML net misfiring under domain shift (50% REVIEW on music/food calls). Added domain-shift `val/` sets (Taskmaster-2 hotels, Civil Comments val), Taskmaster-2 flights `train/` negatives and a **fresh** `test2/` domain (movies, restaurants, sports), then fixed and re-tuned on val | this commit | `results_test_v2.json` |
+| 3. v1 showed the ML net misfiring under domain shift (50% REVIEW on music/food calls). Added domain-shift `val/` sets (Taskmaster-2 hotels, Civil Comments val), Taskmaster-2 flights `train/` negatives and a **fresh** `test2/` domain (movies, restaurants, sports), then fixed and re-tuned on val | `3f68a59` | `results_test_v2.json` |
 
 - **v2 numbers on `test/` are no longer blind** (the failure was seen on it); `test2/` was never scored before v2 and is the blind check of the fix.
 - Disclosure: the baseline's test alarms were read (adjudication requires it). One rule fix, bare "police" needing threat
