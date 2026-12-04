@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.8"
+      - run: pip install --require-hashes --no-deps -r requirements.lock
+      - run: python -m pytest
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: one-command run (build + full evaluation, must finish < 3 min)
+        run: timeout 180 make run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: |
+            out/benchmark.json
+            out/holdout/report.html
