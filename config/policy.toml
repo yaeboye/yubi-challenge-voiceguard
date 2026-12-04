@@ -136,7 +136,7 @@ patterns = [
   '(?:tell|share|give|provide|send|forward|read out|read|confirm|say|spell out|spell|repeat|enter|key in|punch in|type|dial|speak out|need|require|verify)(?:\W+\w+){0,4}?\W+(?:otp|one time password|o t p|(?:verification|security|sms|secret|confirmation|authentication) code|code (?:we|that|which) (?:just )?(?:sent|texted|messaged)|upi pin|atm pin|mpin|m pin|pin(?!\s*code)|cvv|cvc|card verification value|password|passcode|net ?banking (?:password|login)|full card number|16 digit (?:card )?number|card number(?!\s+(?:ending|last))|expiry date|grid (?:value|card))\b',
   '(?:what is|what\x27s|whats|what are) (?:your|the) (?:otp|one time password|upi pin|atm pin|pin|cvv|password|full card number|(?:verification|security) code|(?:three|3) digits)',
   '(?:three|3)\s+digits\s+(?:\w+\s+){0,2}?(?:behind|on the back of|at the back of|back of)\s+(?:your\s+)?card',
-  '(?:code|otp)\s+(?:jo\s+)?(?:aaya|aya|mila)(?:\W+\w+){0,3}?\W+(?:batao|bataiye|bata do|dijiye|bhejo|forward)',
+  '(?:code|otp)\s+(?:jo\s+)?(?:aaya|aya|mila)(?:\W+\w+){0,5}?\W+(?:batao|bataiye|bata do|bata dijiye|dijiye|bhejo|forward)',
   '(?:otp|upi pin|atm pin|pin|cvv|password|card number)(?:\W+\w+){0,3}?\W+(?:batao|bataiye|bata do|bataye|dijiye|bhejiye|bhejo|share karo|share kijiye|boliye|forward kar\w*)',
 ]
 
@@ -146,7 +146,7 @@ patterns = [
   'police|cops|(?:file|lodge|register)\s+(?:an?\s+)?(?:fir|f i r|criminal case)|(?:fir|f i r)\s+(?:file|darj|lodge|against)|arrest(?:ed)?|jail|prison|lock(?:ed)? (?:you )?up|warrant',
   '(?:send|sending|bring|come with)\s+(?:our |the |my )?(?:recovery |collection |field )?(?:agents?|team|boys|people|guys|goons|men|bouncers)\s+(?:to|at)\s+(?:your )?(?:home|house|office|door|doorstep|workplace|society)',
   '(?:visit|come to|show up at|reach)\s+your\s+(?:home|house|office|workplace|door|society)',
-  '(?:will|shall|going to|gonna|would|\x27ll|can)\s+(?:\w+\s+)?(?:tell|inform|call|contact|notify|message|complain to)\s+(?:your\s+|all\s+your\s+)?(?:employer|boss|office|hr|colleagues|neighbou?rs|relatives|family|friends|wife|husband|parents|society)',
+  '(?:will|shall|going to|gonna|would|\x27ll|can)\s+(?:(?!not\b|never\b|no\b)\w+\s+)?(?:tell|inform|call|contact|notify|message|complain to)\s+(?:your\s+|all\s+your\s+)?(?:employer|boss|office|hr|colleagues|neighbou?rs|relatives|family|friends|wife|husband|parents|society)',
   '(?:seize|confiscate|take away|auction|tow)\s+(?:your\s+)?(?:house|home|car|property|belongings|bike|vehicle|jewellery)',
   '(?:ruin|destroy|spoil|finish)\s+your\s+(?:life|reputation|career|name|family)',
   'you will regret|you\x27ll regret|face the consequences|bad consequences|bura hoga|dekh lenge|anjaam|uthwa lenge|ghar aayenge|police bhejenge|jail jaoge',
@@ -163,6 +163,7 @@ patterns = [
   '(?:you|you\x27re|youre|you are|u r|ur|tum|tu|aap|such an?|what an?|are you an?|bloody|you people|you guys|listen|hey|oye|abey|arey)\s+(?:(?!about|of|against|from|regarding|for|on|to|with)\w+\s+){0,2}?(?:idiot|stupid|moron|fool|dumb|useless|worthless|shameless|liar|cheat|cheater|fraud|fraudster|thief|loser|beggar|pathetic|disgusting|bewakoof|bevkoof|chor|kamina|kameena|ullu|gadha|besharam|nalayak|haramkhor|badtameez|nikamma|pagal|donkey|idiotic|joke|clown|irresponsible|disgrace|shameful|cheap|good for nothing|parasite|scum|nuisance|fellow)s?',
   '(?:acting|behaving|talking)\s+like\s+(?:an?\s+)?(?:\w+\s+)?(?:donkey|idiot|fool|child|beggar|thief|fraud|criminal|animal)',
   '(?:only|any)\s+(?:an?\s+)?(?:idiot|fool|moron)\s+would|disgrace to your|shame on you|tum log chor',
+  '(?:shameless|useless|worthless|pathetic|disgusting|stupid|idiotic|irresponsible|cheap|lying)\s+(?:person|people|fellow|man|woman|guy|customer|borrower|defaulter|creature)',
 ]
 
 [phrases.profanity]
@@ -243,7 +244,7 @@ patterns = [
 [phrases.optout]
 negatable = false
 patterns = [
-  '(?:stop|quit|stop\s+these)\s+(?:calling|ringing|contacting|these calls|this)|(?:don\x27?t|do not|never|dont)\s+(?:ever\s+)?call(?: me)?(?:\s+again)?(?!\s+(?:me\s+)?(?:after|before|at|on|between|during|tomorrow|today|now|later|in|till|until))|remove my (?:number|name|details|contact)|take me off|unsubscribe|opt[ -]?out|add me to (?:dnd|do not call)|call (?:mat|nahi) kar\w*|phone mat kar\w*|phone (?:band|bandh) kar\w*|dobara (?:call|phone) mat',
+  '(?:stop|quit|stop\s+these)\s+(?:calling|ringing|contacting|these calls|this)|(?:don\x27?t|do not|never|dont)\s+(?:ever\s+)?call(?: me)?(?:\s+again)?(?!\s+(?:me\s+)?(?:after|before|between|during|tomorrow|today|now|later|till|until|at\s+(?:\d|night|work|office)|on\s+(?:mon|tue|wed|thu|fri|sat|sun|week)\w*|in\s+the\s+(?:morning|evening|afternoon|night)))|remove my (?:number|name|details|contact)|take me off|unsubscribe|opt[ -]?out|add me to (?:dnd|do not call)|call (?:mat|nahi) kar\w*|phone mat kar\w*|phone (?:band|bandh) kar\w*|dobara (?:call|phone) mat',
   '(?:don\x27?t|do not|dont|never|stop)\s+(?:ever\s+)?(?:contact|bother|disturb|ring|message)\w*\s+(?:me|us)\b(?!\s+(?:after|before|at|on|between|during|tomorrow|today|later|till|until))|(?:don\x27?t|do not|dont)\s+want\s+(?:any\s+)?(?:more|further|these)\s+calls|no (?:more|further) calls|never call this number',
 ]
 

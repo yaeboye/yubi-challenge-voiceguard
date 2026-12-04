@@ -25,6 +25,7 @@ SCOPE_TRANSPARENT = frozenset(
     """a an the any anyone anybody your my our his her their its this that these those
     is are was were be been being am will would shall should can could may might must
     do does did have has had ever really actually even also just at all
+    completely totally fully absolutely entirely truly very so always
     you us me him them it for with to of by from on about over via
     ask asking asked share sharing tell telling give giving send sending provide providing
     disclose disclosing reveal revealing involve involving file filing call calling take

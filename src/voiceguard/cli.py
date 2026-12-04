@@ -88,7 +88,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
     # 1. labelled corpora -------------------------------------------------------
     corpora = {
         "holdout": GenConfig(n_calls=int(5000 * scale), seed=101, split="holdout"),
-        "blind2": GenConfig(n_calls=int(5000 * scale), seed=202, split="blind2"),
+        "blind3_ood": GenConfig(n_calls=int(5000 * scale), seed=202, split="blind3"),
         "stress_adversarial": GenConfig(n_calls=int(3000 * scale), seed=303, split="holdout", p_adversarial=1.0,
                                         p_violation=0.08),
     }
@@ -104,12 +104,12 @@ def cmd_demo(a: argparse.Namespace) -> None:
         print(f"   call-level: {ev['call_level']}")
 
     # 2. cascade on the blind split: what do the ML net and judge add? ----------
-    step("cascade: blind2 with ML recall net + mock LLM judge")
-    calls = data / f"calls_blind2_{corpora['blind2'].n_calls}.jsonl"
-    labels = json.loads((data / f"labels_blind2_{corpora['blind2'].n_calls}.json").read_text(encoding="utf-8"))
-    s_ml = run_batch(calls, out / "blind2_ml", workers=W, policy_path=a.policy, use_ml=True)
-    v_rules = {v["call_id"]: v for v in load_verdicts(out / "blind2" / "verdicts.jsonl")}
-    v_ml = {v["call_id"]: v for v in load_verdicts(out / "blind2_ml" / "verdicts.jsonl")}
+    step("cascade: blind3 (out-of-distribution) with ML recall net")
+    calls = data / f"calls_blind3_{corpora['blind3_ood'].n_calls}.jsonl"
+    labels = json.loads((data / f"labels_blind3_{corpora['blind3_ood'].n_calls}.json").read_text(encoding="utf-8"))
+    s_ml = run_batch(calls, out / "blind3_ml", workers=W, policy_path=a.policy, use_ml=True)
+    v_rules = {v["call_id"]: v for v in load_verdicts(out / "blind3_ood" / "verdicts.jsonl")}
+    v_ml = {v["call_id"]: v for v in load_verdicts(out / "blind3_ml" / "verdicts.jsonl")}
     bad = [c for c, l in labels.items() if l]
     clean = [c for c, l in labels.items() if not l]
     silent_rules = sum(1 for c in bad if v_rules[c]["verdict"] == "PASS")
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
     g = sub.add_parser("generate", help="write a labelled synthetic corpus")
     g.add_argument("--n", type=int, default=2000)
     g.add_argument("--seed", type=int, default=7)
-    g.add_argument("--split", choices=["dev", "holdout", "blind", "blind2"], default="holdout")
+    g.add_argument("--split", choices=["dev", "holdout", "blind", "blind2", "blind3"], default="holdout")
     g.add_argument("--adversarial", type=float, default=0.35)
     g.add_argument("--bad-json", type=float, default=0.0)
     g.add_argument("--duplicate", type=float, default=0.0)

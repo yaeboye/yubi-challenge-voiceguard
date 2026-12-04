@@ -77,11 +77,11 @@ def test_generated_identifiers_are_valid():
 
 
 def test_splits_use_disjoint_violation_phrasings():
-    from voiceguard.datagen import BLIND, BLIND2, V
+    from voiceguard.datagen import BLIND, BLIND2, BLIND3, V
 
     for pid in ("P02", "P03", "P04", "P09"):
         dev, hold = set(V[pid][0]), set(V[pid][1])
-        assert not dev & hold and not dev & set(BLIND[pid]) and not dev & set(BLIND2[pid])
+        assert not dev & hold and not dev & set(BLIND[pid]) and not dev & set(BLIND2[pid]) and not dev & set(BLIND3[pid])
 
 
 def test_wilson_interval():
