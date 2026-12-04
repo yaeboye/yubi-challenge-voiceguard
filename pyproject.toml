@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceguard"
+version = "1.0.0"
+description = "Policy and invariant auditing for autonomous voice agents at 100k calls/day"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Satvik Jindal" }]
+# Exact pins; the hash-locked transitive closure is requirements.lock.
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn==0.34.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4", "hypothesis==6.123.2", "httpx==0.28.1"]
+
+[project.scripts]
+voiceguard = "voiceguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning:starlette.*"]
