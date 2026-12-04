@@ -112,6 +112,10 @@ def audit_calls(
         for p in parts:
             results.extend(_audit_partition(p))
     else:
+        if use_ml:  # train once here; forked workers inherit it (see ml.load_or_train_scorer)
+            from .ml import load_or_train_scorer
+
+            load_or_train_scorer()
         with ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(policy_path, use_ml)) as ex:
             for r in ex.map(_audit_partition, parts):
                 results.extend(r)

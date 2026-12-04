@@ -34,9 +34,14 @@ def features(text: str, char_n: tuple[int, int] = (2, 5), word_n: tuple[int, int
 
 
 class TfidfComplementNB:
-    def __init__(self, labels: Sequence[str], alpha: float = 0.3):
+    def __init__(self, labels: Sequence[str], alpha: float = 0.3, min_df: int = 1, fit_prior: bool = True):
         self.labels = tuple(labels)
         self.alpha = alpha
+        # min_df prunes one-off n-grams (most of a large char-n-gram vocabulary);
+        # fit_prior=False scores every label as if balanced, so a label with few
+        # positives is not silenced by a large real negative set.
+        self.min_df = min_df
+        self.fit_prior = fit_prior
         self.idf: dict[str, float] = {}
         # per label: weight vector of the "positive vs rest" log-ratio
         self.w: dict[str, dict[str, float]] = {}
@@ -59,7 +64,7 @@ class TfidfComplementNB:
         df: Counter[str] = Counter()
         for f in feats:
             df.update(f.keys())
-        self.idf = {t: math.log((1 + n) / (1 + d)) + 1.0 for t, d in df.items()}
+        self.idf = {t: math.log((1 + n) / (1 + d)) + 1.0 for t, d in df.items() if d >= self.min_df}
         X = [self._tfidf(f) for f in feats]
         Y = [set(ls) for ls in y]
         vocab = sorted(self.idf)
@@ -81,7 +86,7 @@ class TfidfComplementNB:
                 w[t] = lp - ln
             self.w[lab] = w
             prior = (npos + 1) / (n + 2)
-            self.b[lab] = math.log(prior / (1 - prior))
+            self.b[lab] = math.log(prior / (1 - prior)) if self.fit_prior else 0.0
         return self
 
     def decision(self, text: str) -> dict[str, float]:
@@ -115,7 +120,7 @@ class TfidfLogReg(TfidfComplementNB):
         df: Counter[str] = Counter()
         for f in feats:
             df.update(f.keys())
-        self.idf = {t: math.log((1 + n) / (1 + d)) + 1.0 for t, d in df.items()}
+        self.idf = {t: math.log((1 + n) / (1 + d)) + 1.0 for t, d in df.items() if d >= self.min_df}
         X = [self._tfidf(f) for f in feats]
         Y = [set(ls) for ls in y]
         order = list(range(n))

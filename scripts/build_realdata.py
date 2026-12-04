@@ -43,6 +43,18 @@ SOURCES = {
                         "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439", "MIT"),
     "civil_test.parquet": (f"{HF}/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/test-00000-of-00001.parquet",
                            "410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08", "CC0-1.0"),
+    "civil_val.parquet": (f"{HF}/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/validation-00000-of-00001.parquet",
+                          "2e0eb65474e7e1290df8689fc93eea783160c898c09ae15382c0a9662367bd03", "CC0-1.0"),
+    "tm2_flights.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/flights.json",
+                         "86b37b5ae25f530fd18ced78800d30c3b54f7b34bb208ecb51842718f04e760b", "CC-BY-4.0"),
+    "tm2_hotels.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/hotels.json",
+                        "975b0242f1e37ea1ab94ccedd7e0d6ee5831599d5df1f16143e71110d6c6006a", "CC-BY-4.0"),
+    "tm2_movies.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/movies.json",
+                        "6f67c9a1f04abc111186e5bcfbe3050be01d0737fd6422901402715bc1f3dd0d", "CC-BY-4.0"),
+    "tm2_restaurant-search.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/restaurant-search.json",
+                                   "fb9735f89e7ebc7c877f976da4c30391af6a6277991b597c0755564657ff8f47", "CC-BY-4.0"),
+    "tm2_sports.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/sports.json",
+                        "8191531bfa5a8426b1508c396ab9886a19c7c620b443c436ec10d8d4708d0eac", "CC-BY-4.0"),
 }
 
 
@@ -128,6 +140,30 @@ def main(raw: Path) -> None:
     rows.sort(key=lambda r: r["id"])
     rng.shuffle(rows)
     _write("test/dialogues_taskmaster2.jsonl.gz", sorted(rows[:1500], key=lambda r: r["id"]))
+
+    # Added after test/ was scored (v1) and the ML net was found to misfire under
+    # domain shift (music/food). Other Taskmaster-2 domains give training negatives
+    # (flights), a domain-shift validation set (hotels), and a fresh never-scored
+    # test domain (movies, restaurant search, sports) in test2/.
+    def tm2(names: list[str], n: int, seed: int) -> list[dict]:
+        out = []
+        for name in names:
+            for c in json.loads((raw / f"tm2_{name}.json").read_text(encoding="utf-8")):
+                out.append({"id": f"tm2-{c['conversation_id']}", "flow": c["instruction_id"],
+                            "turns": _dialogue([(sp[u["speaker"]], u["text"]) for u in c["utterances"]])})
+        out.sort(key=lambda r: r["id"])
+        random.Random(seed).shuffle(out)
+        return sorted(out[:n], key=lambda r: r["id"])
+
+    _write("train/dialogues_tm2_flights.jsonl.gz", tm2(["flights"], 1500, 1))
+    _write("val/dialogues_tm2_hotels.jsonl.gz", tm2(["hotels"], 1000, 2))
+    _write("test2/dialogues_tm2_fresh.jsonl.gz", tm2(["movies", "restaurant-search", "sports"], 1500, 3))
+    cv = pd.read_parquet(raw / "civil_val.parquet")
+    pos = cv[cv.toxicity >= 0.5].sample(n=1500, random_state=8)
+    neg = cv[cv.toxicity < 0.5].sample(n=3500, random_state=8)
+    _write("val/abuse_civil_comments.jsonl.gz",
+           [{"id": f"civil-val-{i}", "text": r.text, "label": int(r.toxicity >= 0.5), "toxicity": round(float(r.toxicity), 4)}
+            for i, r in pd.concat([pos, neg]).sort_index().iterrows()])
 
     manifest = {"sources": {k: {"url": u, "sha256": s, "license": lic} for k, (u, s, lic) in SOURCES.items()},
                 "files": {p.relative_to(ROOT).as_posix(): _sha(p) for p in sorted(ROOT.rglob("*.jsonl.gz"))}}

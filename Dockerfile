@@ -16,6 +16,7 @@ RUN pip install --require-hashes --no-deps -r requirements.lock
 
 COPY pyproject.toml ./
 COPY config ./config
+COPY realdata ./realdata
 COPY src ./src
 COPY tests ./tests
 

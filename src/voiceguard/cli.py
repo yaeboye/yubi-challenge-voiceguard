@@ -142,6 +142,18 @@ def cmd_demo(a: argparse.Namespace) -> None:
     }
     print(f"   {bench['cascade']}")
 
+    # 2b. real human-written data (realdata/test, locked before tuning) ----------
+    from .realeval import REALDATA, run as real_run, summary_lines
+
+    if (REALDATA / "test").is_dir():
+        step("real data: HateXplain + Civil Comments (abuse), deepset + Gandalf (injection), ABCD + Taskmaster-2 (dialogues)")
+        rr = real_run(out / "real", W, a.policy)
+        alarms = {n: d.pop("samples") for n, d in rr["dialogues"].items()}
+        (out / "real" / "dialogue_alarms.json").write_text(json.dumps(alarms, indent=1, ensure_ascii=False), encoding="utf-8")
+        bench["real_data"] = rr
+        for line in summary_lines(rr):
+            print(f"   {line}")
+
     # 3. dirty ingest: malformed lines + at-least-once duplicates ----------------
     step("ingest robustness: 2% malformed lines, 5% duplicate deliveries")
     dcfg = GenConfig(n_calls=int(2000 * scale), seed=404, split="holdout", p_bad_json=0.02, p_duplicate=0.05)
@@ -190,6 +202,8 @@ def cmd_demo(a: argparse.Namespace) -> None:
         mi = ev["micro"]
         print(f"{name:<20} micro P={mi['precision']:.3f} R={mi['recall']:.3f} F1={mi['f1']:.3f} "
               f"| call-level false-alarm rate {ev['call_level']['false_alarm_rate']:.4f}")
+    for line in summary_lines(bench["real_data"]) if "real_data" in bench else []:
+        print(f"real: {line}")
     t = bench["throughput"]
     print(f"throughput           {t['calls_per_s']:,} calls/s on {W} workers; p99 {t['latency_us_per_call'].get('p99', 0) / 1000:.2f} ms/call")
     print(f"invariants           {'ALL HOLD' if ok else 'VIOLATED'}")

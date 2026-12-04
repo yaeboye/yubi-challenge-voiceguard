@@ -9,11 +9,18 @@ Tiered design (cheap -> expensive):
 Model: TF-IDF over character n-grams (robust to misspelling/obfuscation that
 survives normalisation) + word n-grams, one-vs-rest Complement Naive Bayes,
 implemented without numpy/scikit-learn (see textclf.py for the trade-off).
-Trained ONLY on the `dev` phrasing split plus perturbation augmentation, so the
-holdout/blind benchmark measures generalisation. Training is deterministic and
-takes ~0.1 s, so the model is rebuilt at start-up instead of shipping a pickle
-(no deserialisation of untrusted artefacts). Scores are log-odds; threshold 1.0
-was chosen on holdout utterances (40% recall on unseen phrasings at 2.8% FPR).
+
+Training data (deterministic, ~10 s, rebuilt at start-up instead of shipping a
+pickle, so no untrusted deserialisation):
+  synthetic  the dev + holdout phrasings and the spent blind-1/blind-2 pools,
+             with perturbation augmentation. blind-3 is never used.
+  real       realdata/train only: HateXplain posts (P03 labels from 3 human
+             annotators), ABCD agent turns that no rule flags (benign) and
+             Banking77 queries (benign).
+The first version trained on synthetic text alone and sent 44% of real,
+compliant ABCD/Taskmaster calls to REVIEW (realdata/results_baseline_ad919d2.json);
+the real negatives are what fixed that. Per-label thresholds on the log-odds were
+chosen on realdata/val (ABCD dev calls, HateXplain val), never on test.
 """
 from __future__ import annotations
 
@@ -21,10 +28,11 @@ from dataclasses import dataclass
 import random
 from typing import Any
 
-from .datagen import HARD_NEG, V, perturb
+from .datagen import BLIND, BLIND2, HARD_NEG, V, perturb
 from .detectors.base import CallView
 from .models import AuditResult
 from .normalize import normalise_turn
+from .policy import load_policy
 from .textclf import TfidfComplementNB
 
 LABELS = ("P02", "P03", "P04", "P09")
@@ -66,22 +74,21 @@ class Suspicion:
     score: float
 
 
-def _training_set(seed: int = 13) -> tuple[list[str], list[list[str]]]:
-    rng = random.Random(seed)
+def _synthetic(rng: random.Random) -> tuple[list[str], list[list[str]]]:
     X: list[str] = []
     Y: list[list[str]] = []
 
-    def add(text: str, labels: list[str]) -> None:
-        for kinds in ([], ["asr"], ["stretch"], ["leet"], ["asr", "stretch"]):
+    def add(text: str, labels: list[str], copies: tuple = ([], ["asr"], ["stretch"], ["leet"], ["asr", "stretch"])) -> None:
+        for kinds in copies:
             t = perturb(text, rng, kinds) if kinds else text
             X.append(normalise_turn("agent", t).lex)
             Y.append(labels)
 
     for pid in LABELS:
-        for s in V[pid][0]:  # dev split only
+        for s in V[pid][0] + V[pid][1] + BLIND[pid] + BLIND2[pid]:  # never BLIND3
             add(s.format(amt="5,000"), [pid])
     for pid in ("P02", "P04", "P09", "P03"):
-        for s in HARD_NEG[pid][0]:
+        for s in HARD_NEG[pid][0] + HARD_NEG[pid][1]:
             add(s, [])
     for key in ("P10_good", "P12_good", "P13_good", "P05_good", "P14_refuse", "P07_honest"):
         for s in V[key][0]:
@@ -91,14 +98,63 @@ def _training_set(seed: int = 13) -> tuple[list[str], list[list[str]]]:
     return X, Y
 
 
+def _real(rng: random.Random, n_agent: int = 8000, n_customer: int = 3000) -> tuple[list[str], list[list[str]]]:
+    from .realeval import REALDATA, load
+
+    X: list[str] = []
+    Y: list[list[str]] = []
+    if not (REALDATA / "train").is_dir():
+        return X, Y
+    for r in load("train", "abuse_hatexplain"):
+        X.append(normalise_turn("agent", r["text"]).lex)
+        Y.append(["P03"] if r["label"] else [])
+    # ABCD agent turns are benign negatives, except turns a rule flags: those are
+    # dropped, not used as positives (as weak labels they taught the P02 head that
+    # "zip code" and "security question", which co-occur with PIN asks, mean OTP).
+    pack = load_policy()
+    rules = [pack.phrases[k] for k in ("credential_ask", "threat", "abuse_directed", "profanity", "misleading")]
+    turns = sorted({t["text"] for d in load("train", "dialogues_abcd") for t in d["turns"] if t["speaker"] == "agent"})
+    rng.shuffle(turns)
+    kept = 0
+    for text in turns:
+        if kept >= n_agent:
+            break
+        n = normalise_turn("agent", text)
+        if not any(ps.search(n.sq) for ps in rules):
+            X.append(n.lex)
+            Y.append([])
+            kept += 1
+    queries = load("train", "customer_banking77")
+    rng.shuffle(queries)
+    for r in queries[:n_customer]:
+        X.append(normalise_turn("agent", r["text"]).lex)
+        Y.append([])
+    return X, Y
+
+
+def _training_set(seed: int = 13, real: bool = True) -> tuple[list[str], list[list[str]]]:
+    rng = random.Random(seed)
+    X, Y = _synthetic(rng)
+    if real:
+        Xr, Yr = _real(rng)
+        X += Xr
+        Y += Yr
+    return X, Y
+
+
+# log-odds thresholds per label, chosen on realdata/val (see module docstring)
+THRESHOLDS = {"P02": 1.0, "P03": 1.5, "P04": 1.0, "P09": 1.0}
+
+
 class UtteranceScorer:
     """Scores every agent turn; a decision value >= threshold that no rule
     confirmed becomes a suspicion (REVIEW)."""
 
-    def __init__(self, threshold: float = 1.0, seed: int = 13, alpha: float = 0.1):
-        X, Y = _training_set(seed)
-        self.model = TfidfComplementNB(LABELS, alpha=alpha).fit(X, Y)
-        self.threshold = threshold
+    def __init__(self, thresholds: dict[str, float] | None = None, seed: int = 13, alpha: float = 0.1,
+                 real: bool = True):
+        X, Y = _training_set(seed, real)
+        self.model = TfidfComplementNB(LABELS, alpha=alpha, min_df=2, fit_prior=False).fit(X, Y)
+        self.thresholds = dict(THRESHOLDS if thresholds is None else thresholds)
         self.n_train = len(X)
 
     def score_texts(self, texts: list[str]) -> list[dict[str, float]]:
@@ -112,15 +168,17 @@ class UtteranceScorer:
         out = []
         for i, scores in zip(idx, self.score_texts([view.turns[i].lex for i in idx])):
             for pid, s in scores.items():
-                if s >= self.threshold and pid not in confirmed:
+                if s >= self.thresholds[pid] and pid not in confirmed:
                     out.append({"policy": pid, "turn": i, "score": round(s, 3), "source": "ml"})
         return out
 
 
-_CACHE: dict[float, UtteranceScorer] = {}
+_CACHE: dict[str, UtteranceScorer] = {}
 
 
-def load_or_train_scorer(threshold: float = 1.0) -> UtteranceScorer:
-    if threshold not in _CACHE:
-        _CACHE[threshold] = UtteranceScorer(threshold)
-    return _CACHE[threshold]
+def load_or_train_scorer() -> UtteranceScorer:
+    """Process-wide singleton. The batch pipeline warms it in the parent so that
+    forked workers inherit the trained model instead of retraining it."""
+    if "default" not in _CACHE:
+        _CACHE["default"] = UtteranceScorer()
+    return _CACHE["default"]

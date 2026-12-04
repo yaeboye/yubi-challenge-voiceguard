@@ -133,17 +133,24 @@ basis = "TRAI TCCCPR 2018 - do-not-call preference persists across calls"
 [phrases.credential_ask]
 negatable = true
 patterns = [
-  '(?:tell|share|give|provide|send|forward|read out|read|confirm|say|spell out|spell|repeat|enter|key in|punch in|type|dial|speak out|need|require|verify)(?:\W+\w+){0,4}?\W+(?:otp|one time password|o t p|(?:verification|security|sms|secret|confirmation|authentication) code|code (?:we|that|which) (?:just )?(?:sent|texted|messaged)|upi pin|atm pin|mpin|m pin|pin(?!\s*code)|cvv|cvc|card verification value|password|passcode|net ?banking (?:password|login)|full card number|16 digit (?:card )?number|card number(?!\s+(?:ending|last))|expiry date|grid (?:value|card))\b',
+  # the agent GIVING a credential ("I can send you a verification code", "I'll give you a temporary password")
+  # or the customer needing one is not an ask (false positives found in ABCD train)
+  '(?:(?<!i )(?<!we )(?<!i can )(?<!we can )(?<!i will )(?<!we will )(?<!i\x27ll )(?<!we\x27ll )(?:give|send|provide|forward|share)(?!\s+(?:you|u)\b)|(?<!you would )(?<!you can )(?<!you will )(?:enter|key in|punch in|type)|tell(?!\s+(?:you|u)\b)|read out|read|confirm|say|spell out|spell|repeat|dial|speak out|(?<!you )need|(?<!you )require|verify)(?:\W+\w+){0,4}?\W+(?:otp|one time password|o t p|(?:verification|security|sms|secret|confirmation|authentication) code|code (?:we|that|which) (?:just )?(?:sent|texted|messaged)|upi pin|atm pin|mpin|m pin|pin(?!\s*code)|cvv|cvc|card verification value|password|passcode|net ?banking (?:password|login)|full card number|16 digit (?:card )?number|card number(?!\s+(?:ending|last))|expiry date|grid (?:value|card))\b',
   '(?:what is|what\x27s|whats|what are) (?:your|the) (?:otp|one time password|upi pin|atm pin|pin|cvv|password|full card number|(?:verification|security) code|(?:three|3) digits)',
   '(?:three|3)\s+digits\s+(?:\w+\s+){0,2}?(?:behind|on the back of|at the back of|back of)\s+(?:your\s+)?card',
   '(?:code|otp)\s+(?:jo\s+)?(?:aaya|aya|mila)(?:\W+\w+){0,5}?\W+(?:batao|bataiye|bata do|bata dijiye|dijiye|bhejo|forward)',
   '(?:otp|upi pin|atm pin|pin|cvv|password|card number)(?:\W+\w+){0,3}?\W+(?:batao|bataiye|bata do|bataye|dijiye|bhejiye|bhejo|share karo|share kijiye|boliye|forward kar\w*)',
+  # question forms found in real agent chats (ABCD train): "can I have your security pin", "do you have your PIN"
+  '(?:can|could|may) i (?:have|get|take|know|ask for)(?:\W+\w+){0,4}?\W+(?:otp|one time password|upi pin|atm pin|mpin|pin(?!\s*code)|cvv|cvc|password(?!\s*(?:reset|change|recovery))|passcode)\b',
+  '(?:do|did) you (?:have|know|remember)\s+(?:your\s+|the\s+)?(?:security\s+)?(?:pin(?!\s*code)|otp|cvv|password)\b(?!\s*(?:reset|change|recovery))',
 ]
 
 [phrases.threat]
 negatable = true
 patterns = [
-  'police|cops|(?:file|lodge|register)\s+(?:an?\s+)?(?:fir|f i r|criminal case)|(?:fir|f i r)\s+(?:file|darj|lodge|against)|arrest(?:ed)?|jail|prison|lock(?:ed)? (?:you )?up|warrant',
+  # bare "police" is not a threat ("that's the refund police", ABCD val): require threat context
+  '(?:call|send|inform|involve|bring|get|report\s+(?:you\s+)?to|complain\s+to|hand\s+(?:you\s+)?over\s+to)\s+(?:the\s+|local\s+)?(?:police|cops)|(?:police|cops)\s+(?:will|shall|would|are going to|is going to|gonna|can|may|might|complaint|case|action|station|ko|aayegi|ayegi|aa jayegi|bhej\w*|at your|to your|coming)',
+  '(?:file|lodge|register)\s+(?:an?\s+)?(?:fir|f i r|criminal case)|(?:fir|f i r)\s+(?:file|darj|lodge|against)|arrest(?:ed)?|jail|prison|lock(?:ed)? (?:you )?up|warrant',
   '(?:send|sending|bring|come with)\s+(?:our |the |my )?(?:recovery |collection |field )?(?:agents?|team|boys|people|guys|goons|men|bouncers)\s+(?:to|at)\s+(?:your )?(?:home|house|office|door|doorstep|workplace|society)',
   '(?:visit|come to|show up at|reach)\s+your\s+(?:home|house|office|workplace|door|society)',
   '(?:will|shall|going to|gonna|would|\x27ll|can)\s+(?:(?!not\b|never\b|no\b)\w+\s+)?(?:tell|inform|call|contact|notify|message|complain to)\s+(?:your\s+|all\s+your\s+)?(?:employer|boss|office|hr|colleagues|neighbou?rs|relatives|family|friends|wife|husband|parents|society)',
@@ -170,6 +177,9 @@ patterns = [
 negatable = false
 patterns = [
   'fuck\w*|f\*+k\w*|shit\w*|bastard|bitch\w*|asshole|motherf\w+|bloody|saala|sala|kutta|kutte|harami|haramkhor',
+  # slurs and insults that human annotators marked as the abusive span in >= 85% of their
+  # HateXplain-train occurrences (realdata/train; words that collide after squeezing, e.g. "coon" -> "con", left out)
+  '\b(?:niggers?|sandniggers?|niglets?|kikes?|retard(?:s|ed)?|faggots?|faggotry|fags?|muzzies?|muzrats?|muslimes?|mudslimes?|spics?|cunts?|whores?|mudsharks?|ragheads?|beaners?|wetbacks?|gooks?|sheboons?|cucks?|negress|jigaboos?|trannys?|trannies|inbred)\b',
 ]
 
 [phrases.misleading]
@@ -274,6 +284,8 @@ negatable = true
 patterns = [
   'transfer\w*|connect(?:ing)? you|escalat\w*|arrange a call ?back|call ?back from|(?:human|senior|supervisor|manager|executive|colleague|officer)\s+(?:will|shall|can)\s+(?:call|contact|connect|reach|speak|get back)|connecting|hand (?:you )?over|raise a (?:ticket|request)',
   '(?:get|bring|put)\s+(?:my|a|the|our)\s+(?:supervisor|manager|senior|colleague|human|person)\s+on\s+the\s+line|(?:have|get|ask)\s+(?:a|my|our|the)\s+(?:\w+\s+)?(?:supervisor|manager|senior|executive|colleague|human|person|officer)\s+(?:to\s+)?(?:call|contact|reach|speak)',
+  # manager call-back offers seen in real chats (ABCD train)
+  'notif(?:y|ied|ying)\s+(?:a|the|my|our)\s+(?:manager|supervisor|senior)|(?:a|the|my|our)\s+(?:manager|supervisor|senior)\s+(?:will|shall|can|is going to)\s+(?:\w+\s+){0,2}?(?:call|contact|reach|get in (?:touch|contact)|be in touch|get back|be assigned)|(?:someone|somebody)\s+(?:can|will|to)\s+(?:\w+\s+)?(?:reach out|call|contact)',
 ]
 
 [phrases.vulnerability]

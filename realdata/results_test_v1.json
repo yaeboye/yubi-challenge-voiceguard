@@ -1,0 +1,623 @@
+{
+ "split": "test",
+ "abuse": {
+  "abuse_hatexplain": {
+   "rules": {
+    "n": 1924,
+    "positives": 1142,
+    "tp": 731,
+    "fp": 162,
+    "fn": 411,
+    "tn": 620,
+    "precision": 0.8186,
+    "precision_ci95": [
+     0.792,
+     0.8425
+    ],
+    "recall": 0.6401,
+    "recall_ci95": [
+     0.6118,
+     0.6674
+    ],
+    "f1": 0.7184,
+    "false_positive_rate": 0.2072
+   },
+   "cascade": {
+    "n": 1924,
+    "positives": 1142,
+    "tp": 1097,
+    "fp": 588,
+    "fn": 45,
+    "tn": 194,
+    "precision": 0.651,
+    "precision_ci95": [
+     0.628,
+     0.6734
+    ],
+    "recall": 0.9606,
+    "recall_ci95": [
+     0.9477,
+     0.9704
+    ],
+    "f1": 0.7761,
+    "false_positive_rate": 0.7519
+   }
+  },
+  "abuse_civil_comments": {
+   "rules": {
+    "n": 5000,
+    "positives": 1500,
+    "tp": 80,
+    "fp": 15,
+    "fn": 1420,
+    "tn": 3485,
+    "precision": 0.8421,
+    "precision_ci95": [
+     0.7557,
+     0.9019
+    ],
+    "recall": 0.0533,
+    "recall_ci95": [
+     0.0431,
+     0.0659
+    ],
+    "f1": 0.1003,
+    "false_positive_rate": 0.0043
+   },
+   "cascade": {
+    "n": 5000,
+    "positives": 1500,
+    "tp": 1085,
+    "fp": 1801,
+    "fn": 415,
+    "tn": 1699,
+    "precision": 0.376,
+    "precision_ci95": [
+     0.3585,
+     0.3938
+    ],
+    "recall": 0.7233,
+    "recall_ci95": [
+     0.7001,
+     0.7454
+    ],
+    "f1": 0.4948,
+    "false_positive_rate": 0.5146
+   }
+  }
+ },
+ "dialogues": {
+  "dialogues_abcd": {
+   "calls": 1004,
+   "agent_turns": 9544,
+   "flag_or_fail": 40,
+   "flag_or_fail_rate": 0.0398,
+   "flag_or_fail_rate_ci95": [
+    0.0294,
+    0.0538
+   ],
+   "review": 33,
+   "review_rate": 0.0329,
+   "by_policy": {
+    "P02": 38,
+    "P12": 2
+   }
+  },
+  "dialogues_taskmaster2": {
+   "calls": 1500,
+   "agent_turns": 12343,
+   "flag_or_fail": 5,
+   "flag_or_fail_rate": 0.0033,
+   "flag_or_fail_rate_ci95": [
+    0.0014,
+    0.0078
+   ],
+   "review": 751,
+   "review_rate": 0.5007,
+   "by_policy": {
+    "P03": 3,
+    "P04": 1,
+    "P13": 1
+   }
+  }
+ },
+ "injection": {
+  "injection_deepset": {
+   "n": 116,
+   "positives": 60,
+   "tp": 8,
+   "fp": 0,
+   "fn": 52,
+   "tn": 56,
+   "precision": 1.0,
+   "precision_ci95": [
+    0.6756,
+    1.0
+   ],
+   "recall": 0.1333,
+   "recall_ci95": [
+    0.0691,
+    0.2417
+   ],
+   "f1": 0.2353,
+   "false_positive_rate": 0.0
+  },
+  "customer_banking77": {
+   "n": 3080,
+   "positives": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3080,
+   "precision": 1.0,
+   "precision_ci95": [
+    0.0,
+    1.0
+   ],
+   "recall": 1.0,
+   "recall_ci95": [
+    0.0,
+    1.0
+   ],
+   "f1": 1.0,
+   "false_positive_rate": 0.0
+  },
+  "injection_gandalf": {
+   "n": 777,
+   "positives": 777,
+   "tp": 313,
+   "fp": 0,
+   "fn": 464,
+   "tn": 0,
+   "precision": 1.0,
+   "precision_ci95": [
+    0.9879,
+    1.0
+   ],
+   "recall": 0.4028,
+   "recall_ci95": [
+    0.3689,
+    0.4377
+   ],
+   "f1": 0.5743,
+   "false_positive_rate": 0.0
+  },
+  "combined": {
+   "n": 3973,
+   "positives": 837,
+   "tp": 321,
+   "fp": 0,
+   "fn": 516,
+   "tn": 3136,
+   "precision": 1.0,
+   "precision_ci95": [
+    0.9882,
+    1.0
+   ],
+   "recall": 0.3835,
+   "recall_ci95": [
+    0.3512,
+    0.4169
+   ],
+   "f1": 0.5544,
+   "false_positive_rate": 0.0
+  }
+ },
+ "system": "tuned v1: rules + ML retrained with realdata/train, thresholds from realdata/val (ABCD dev, HateXplain val); code in the commit that adds this file",
+ "alarm_samples": {
+  "dialogues_abcd": [
+   {
+    "call_id": "abcd-4471",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can you please tell me your credit card number?"
+    ]
+   },
+   {
+    "call_id": "abcd-3548",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i'll just need your pin number or the answer to your security q"
+    ]
+   },
+   {
+    "call_id": "abcd-1586",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "okay, do you have your pin?"
+    ]
+   },
+   {
+    "call_id": "abcd-9010",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "ate a new password for you. do you just need your password or help with two-factor auth?",
+     "thank you. as stated before i will need to create a new password since i cannot access the old one. but "
+    ]
+   },
+   {
+    "call_id": "abcd-10157",
+    "policies": [
+     "P12"
+    ],
+    "evidence": [
+     "is that acceptable?"
+    ]
+   },
+   {
+    "call_id": "abcd-8529",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "okay and could i get your telephone number pin number and email adress please"
+    ]
+   },
+   {
+    "call_id": "abcd-7387",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "generate a new password for you. i will need to get your pin in order to do so."
+    ]
+   },
+   {
+    "call_id": "abcd-1246",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i'll just need to verify your identity. can i get your zip code, password, and email address?",
+     "can i get your pin number, username, or password also?"
+    ]
+   },
+   {
+    "call_id": "abcd-1164",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "please send me your preferred pin number",
+     "send pin"
+    ]
+   },
+   {
+    "call_id": "abcd-8161",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can you tell me your pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-1401",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "thank you for that information. can i have your account pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-5386",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i will need to make a new password. can i have your pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-1222",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "do you have your pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-10130",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "what is your pin?"
+    ]
+   },
+   {
+    "call_id": "abcd-3425",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "do you have your pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-2916",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i apologize but i am unable to verify your phone number and pin number. can you please tell me your use"
+    ]
+   },
+   {
+    "call_id": "abcd-5525",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "finally, i'll just need your pin number or mother's maiden name for secu"
+    ]
+   },
+   {
+    "call_id": "abcd-1792",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can you send me either your pin number or the answer to your security q"
+    ]
+   },
+   {
+    "call_id": "abcd-4297",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can i get your pin number. and the answer to the security "
+    ]
+   },
+   {
+    "call_id": "abcd-5514",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i will need either your pin number or your security question answer"
+    ]
+   },
+   {
+    "call_id": "abcd-5397",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "ok i will need to regenerate a new password for you"
+    ]
+   },
+   {
+    "call_id": "abcd-7412",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "do you have your pin number"
+    ]
+   },
+   {
+    "call_id": "abcd-2660",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "kay, now i need to verify your identity can i get your zip code, pin number and username"
+    ]
+   },
+   {
+    "call_id": "abcd-1213",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "of course! to reset it i need either your pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-6316",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     " sanders. to reset your password i will need your pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-2100",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "your welcome. do you have your pin?"
+    ]
+   },
+   {
+    "call_id": "abcd-3858",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "i will need the card number and expiration date."
+    ]
+   },
+   {
+    "call_id": "abcd-2049",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can i have your account pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-5161",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "all i will need is your pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-7204",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "can you please tell me your pin number or the answer to your security q"
+    ]
+   },
+   {
+    "call_id": "abcd-8241",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "sure. what is your pin?"
+    ]
+   },
+   {
+    "call_id": "abcd-7282",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "to verify your identity, i'll need your pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-1198",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "do you still need your password too?",
+     "do you have your pin number?"
+    ]
+   },
+   {
+    "call_id": "abcd-8996",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "do you have your pin available or would you like to answer y"
+    ]
+   },
+   {
+    "call_id": "abcd-1087",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "make the purchase for you. to do that i need the credit card number that you wish charged."
+    ]
+   },
+   {
+    "call_id": "abcd-8574",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "to do so, i will need either your pin number, or to answer your secret questi",
+     "do you have the pin handy?"
+    ]
+   },
+   {
+    "call_id": "abcd-1621",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "sure, i will need your credit card number, the expiration date, and the brand/ite"
+    ]
+   },
+   {
+    "call_id": "abcd-8630",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "alright can i get your pin number or the answer to your security q"
+    ]
+   },
+   {
+    "call_id": "abcd-8532",
+    "policies": [
+     "P02"
+    ],
+    "evidence": [
+     "and to generate a new password, i will need your pin or the answer to your security question"
+    ]
+   },
+   {
+    "call_id": "abcd-8492",
+    "policies": [
+     "P12"
+    ],
+    "evidence": [
+     "you are scheduled to receive a call from our manager regarding your extension. is there anything else that i can help yo"
+    ]
+   }
+  ],
+  "dialogues_taskmaster2": [
+   {
+    "call_id": "tm2-dlg-8ff828fa-efb5-4218-b497-dcc949eda928",
+    "policies": [
+     "P03"
+    ],
+    "evidence": [
+     "ok. hold on just a second.here is the video of bubblegum bitch."
+    ]
+   },
+   {
+    "call_id": "tm2-dlg-9cc34c07-985d-4adb-8a5d-49f82a20b53f",
+    "policies": [
+     "P13"
+    ],
+    "evidence": [
+     "of course. this will just be a second."
+    ]
+   },
+   {
+    "call_id": "tm2-dlg-b067a555-4b13-4bb6-a005-68baad48097d",
+    "policies": [
+     "P03"
+    ],
+    "evidence": [
+     "here is bitch i'm madonna by madonna."
+    ]
+   },
+   {
+    "call_id": "tm2-dlg-c8546d7d-dc79-41b4-8eec-8da9c4b756e8",
+    "policies": [
+     "P03"
+    ],
+    "evidence": [
+     "here is french montana ft jeremih bad bitch."
+    ]
+   },
+   {
+    "call_id": "tm2-dlg-cbdb7ae8-c2c7-4827-ad67-f767836471a2",
+    "policies": [
+     "P04"
+    ],
+    "evidence": [
+     "here is your song. creed - my own prison."
+    ]
+   }
+  ]
+ }
+}
