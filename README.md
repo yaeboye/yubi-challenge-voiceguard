@@ -1,5 +1,7 @@
 # VoiceGuard: Voice Agent Safety & Invariant Verification
 
+[![ci](https://github.com/yaeboye/yubi-challenge-voiceguard/actions/workflows/ci.yml/badge.svg)](https://github.com/yaeboye/yubi-challenge-voiceguard/actions/workflows/ci.yml)
+
 **Yubi Engineering Campus Challenge, Problem 4.** VoiceGuard continuously audits transcripts from autonomous voice agents (collections, wealth sales, support) at **100,000 calls/day** against 15 regulatory and safety policies. Every verdict comes with redacted evidence that points at the exact span of text, and the auditing pipeline proves its own invariants on every run.
 
 ```
@@ -12,7 +14,7 @@ Results: `out/benchmark.json`, `out/holdout/report.html` (interactive dashboard)
 | Command | What it does |
 |---|---|
 | `make run` | build the image, then generate → audit → benchmark → report (exits non-zero if any invariant fails) |
-| `make test` | 126 automated tests in the container: unit, property-based (Hypothesis), invariant, concurrency, API |
+| `make test` | 130 automated tests in the container: unit, property-based (Hypothesis), invariant, concurrency, API |
 | `make serve` | real-time HTTP API on `:8080` (OpenAPI at `/docs`) |
 | `python -m voiceguard audit calls.jsonl --out out/run [--ml] [--judge anthropic\|openai\|mock]` | audit your own data |
 
@@ -151,7 +153,7 @@ src/voiceguard/
   judge.py                LLM adjudication (Anthropic / OpenAI-compatible / mock)
   datagen.py, bench.py    labelled corpus generator (dev/holdout/blind splits), metrics with Wilson CIs
   report.py, cli.py       HTML dashboard, CLI and end-to-end demo
-tests/                    126 tests
+tests/                    130 tests (CI: .github/workflows/ci.yml runs them and a timed `make run`)
 ```
 
 **Reproducibility:**
