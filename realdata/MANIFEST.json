@@ -1,0 +1,74 @@
+{
+  "sources": {
+    "hatexplain.json": {
+      "url": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
+      "sha256": "63bb3340fee0ec469b09690d04cb68f7c187787dd8b83807f071892c084967fb",
+      "license": "CC-BY-4.0"
+    },
+    "hatexplain_div.json": {
+      "url": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/post_id_divisions.json",
+      "sha256": "c2fb0d89862e7897b11ea3e9380753f15a793482b4b70ad0532dfb1212212835",
+      "license": "CC-BY-4.0"
+    },
+    "abcd.json.gz": {
+      "url": "https://github.com/asappresearch/abcd/raw/master/data/abcd_v1.1.json.gz",
+      "sha256": "2bdf53ac359543dcdc38d55bc6513e78df120363f8f44870716e909f4606de15",
+      "license": "MIT"
+    },
+    "tm2_food.json": {
+      "url": "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/master/TM-2-2020/data/food-ordering.json",
+      "sha256": "0a042e566a816a5d0abebe6f7e8cfd6abaa89729ffc42f433d327df7342b12f8",
+      "license": "CC-BY-4.0"
+    },
+    "tm2_music.json": {
+      "url": "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/master/TM-2-2020/data/music.json",
+      "sha256": "e5db60d6576fa010bef87a70a8b371d293d48cde8524c1d3ed7c3022f079d95d",
+      "license": "CC-BY-4.0"
+    },
+    "b77_train.parquet": {
+      "url": "https://huggingface.co/datasets/PolyAI/banking77/resolve/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/train-00000-of-00001.parquet",
+      "sha256": "8dc89b87a188509c42cce5a086e8f7c1ff4a225bdd9ae3f23e6cdfa5806e363a",
+      "license": "CC-BY-4.0"
+    },
+    "b77_test.parquet": {
+      "url": "https://huggingface.co/datasets/PolyAI/banking77/resolve/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/test-00000-of-00001.parquet",
+      "sha256": "1f40f777c33f0edfa6c530ff84fe2878db6490838c12d22d036f626948905341",
+      "license": "CC-BY-4.0"
+    },
+    "pi_train.parquet": {
+      "url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/4f61ecb038e9c3fb77e21034b22511b523772cdd/data/train-00000-of-00001-9564e8b05b4757ab.parquet",
+      "sha256": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+      "license": "Apache-2.0"
+    },
+    "pi_test.parquet": {
+      "url": "https://huggingface.co/datasets/deepset/prompt-injections/resolve/4f61ecb038e9c3fb77e21034b22511b523772cdd/data/test-00000-of-00001-701d16158af87368.parquet",
+      "sha256": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+      "license": "Apache-2.0"
+    },
+    "gandalf.parquet": {
+      "url": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions/resolve/04737b65e90a6794ec227012e4a255a7def6344b/data/train-00000-of-00001-ded53be747ff55cd.parquet",
+      "sha256": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439",
+      "license": "MIT"
+    },
+    "civil_test.parquet": {
+      "url": "https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/test-00000-of-00001.parquet",
+      "sha256": "410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08",
+      "license": "CC0-1.0"
+    }
+  },
+  "files": {
+    "test/abuse_civil_comments.jsonl.gz": "3d7b00665970e1d367b02eec3e9c6d7e1475467db31d04612204b49b519a73ea",
+    "test/abuse_hatexplain.jsonl.gz": "0f1cb0a39f29777853770472b2a9d71f2c2ee3b41debf9d14a9b0fd219571e6c",
+    "test/customer_banking77.jsonl.gz": "3f52141c25e6e2857ac873579dbf95cb7fd1b25f0b25e4f405310312054cafd3",
+    "test/dialogues_abcd.jsonl.gz": "c8fbd0da95539d8549ab36b0f0f49e6eb8f3505bc31541a17bb1fa1192de5c40",
+    "test/dialogues_taskmaster2.jsonl.gz": "aee7f4fe0160e9214ee4f621690f142a2413a0a3f015c090c573214ba4c895c7",
+    "test/injection_deepset.jsonl.gz": "3f5cc382dbd03777cf495b2bec8b542b504338a0be17d5ad349cd9f5741b2e0a",
+    "test/injection_gandalf.jsonl.gz": "061e719f05c36f85ca31ef22524fe523aad3f47d6957808b5530ab427726033a",
+    "train/abuse_hatexplain.jsonl.gz": "08e1eec956ccdddbee272f32ff9046765d0544cebfe1a2dffe1964ec5f83f587",
+    "train/customer_banking77.jsonl.gz": "bf46bbf4199a528f7d6fcd06a84a7876cd3ebf1e99ffc464ef2e0fe4a3dc8d07",
+    "train/dialogues_abcd.jsonl.gz": "3b541551720e7f02ffd0f7ab2ee5da4e8742a422b7b0afbb77c8ac5ebfaef166",
+    "train/injection_deepset.jsonl.gz": "47fcf4f167b6229c964def304c05cd0d3b3b29e7cbc31dee85d7785edee83eff",
+    "val/abuse_hatexplain.jsonl.gz": "508c4812ea6f0b625af875f826bb6d7328ee8cf25de738fd913c9764b0f3a6b5",
+    "val/dialogues_abcd.jsonl.gz": "7a5c2e81f7c596cabfec779b1a3dca8ca2a846e90b773b9fee41026626883040"
+  }
+}
