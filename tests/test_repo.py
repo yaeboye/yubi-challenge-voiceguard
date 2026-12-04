@@ -17,8 +17,9 @@ def _need(name: str) -> Path:
 
 
 def test_required_layout():
-    for name in ("Dockerfile", "src", "tests", "config/policy.toml"):
+    for name in ("src", "tests", "config/policy.toml", "requirements.lock"):
         assert (ROOT / name).exists(), name
+    _need("Dockerfile")
 
 
 def test_submission_word_limit():
