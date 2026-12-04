@@ -15,12 +15,12 @@ pickle, so no untrusted deserialisation):
   synthetic  the dev + holdout phrasings and the spent blind-1/blind-2 pools,
              with perturbation augmentation. blind-3 is never used.
   real       realdata/train only: HateXplain posts (P03 labels from 3 human
-             annotators), ABCD agent turns that no rule flags (benign) and
-             Banking77 queries (benign).
+             annotators), ABCD and Taskmaster-2 flights agent turns that no
+             rule flags (benign) and Banking77 queries (benign).
 The first version trained on synthetic text alone and sent 44% of real,
 compliant ABCD/Taskmaster calls to REVIEW (realdata/results_baseline_ad919d2.json);
-the real negatives are what fixed that. Per-label thresholds on the log-odds were
-chosen on realdata/val (ABCD dev calls, HateXplain val), never on test.
+the real negatives are what fixed that, together with per-domain heads (HEADS).
+Per-label thresholds on the log-odds were chosen on realdata/val, never on test.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from .detectors.base import CallView
 from .models import AuditResult
 from .normalize import normalise_turn
 from .policy import load_policy
-from .textclf import TfidfComplementNB
+from .textclf import TfidfComplementNB, features
 
 LABELS = ("P02", "P03", "P04", "P09")
 
@@ -98,52 +98,67 @@ def _synthetic(rng: random.Random) -> tuple[list[str], list[list[str]]]:
     return X, Y
 
 
-def _real(rng: random.Random, n_agent: int = 8000, n_customer: int = 3000) -> tuple[list[str], list[list[str]]]:
+def _real(rng: random.Random, n_agent: int = 8000, n_customer: int = 3000) -> tuple[list[str], list[list[str]], list[str]]:
+    """Real training rows with a domain tag: 'social' (HateXplain) or 'service'."""
     from .realeval import REALDATA, load
 
     X: list[str] = []
     Y: list[list[str]] = []
     if not (REALDATA / "train").is_dir():
-        return X, Y
+        return X, Y, []
     for r in load("train", "abuse_hatexplain"):
         X.append(normalise_turn("agent", r["text"]).lex)
         Y.append(["P03"] if r["label"] else [])
+    n_social = len(X)
     # ABCD agent turns are benign negatives, except turns a rule flags: those are
     # dropped, not used as positives (as weak labels they taught the P02 head that
     # "zip code" and "security question", which co-occur with PIN asks, mean OTP).
     pack = load_policy()
     rules = [pack.phrases[k] for k in ("credential_ask", "threat", "abuse_directed", "profanity", "misleading")]
-    turns = sorted({t["text"] for d in load("train", "dialogues_abcd") for t in d["turns"] if t["speaker"] == "agent"})
-    rng.shuffle(turns)
-    kept = 0
-    for text in turns:
-        if kept >= n_agent:
-            break
-        n = normalise_turn("agent", text)
-        if not any(ps.search(n.sq) for ps in rules):
-            X.append(n.lex)
-            Y.append([])
-            kept += 1
+    for name, cap in (("dialogues_abcd", n_agent), ("dialogues_tm2_flights", n_agent // 2)):
+        turns = sorted({t["text"] for d in load("train", name) for t in d["turns"] if t["speaker"] == "agent"})
+        rng.shuffle(turns)
+        kept = 0
+        for text in turns:
+            if kept >= cap:
+                break
+            n = normalise_turn("agent", text)
+            if not any(ps.search(n.sq) for ps in rules):
+                X.append(n.lex)
+                Y.append([])
+                kept += 1
     queries = load("train", "customer_banking77")
     rng.shuffle(queries)
     for r in queries[:n_customer]:
         X.append(normalise_turn("agent", r["text"]).lex)
         Y.append([])
-    return X, Y
+    return X, Y, ["social"] * n_social + ["service"] * (len(X) - n_social)
 
 
-def _training_set(seed: int = 13, real: bool = True) -> tuple[list[str], list[list[str]]]:
+def _training_set(seed: int = 13, real: bool = True) -> tuple[list[str], list[list[str]], list[str]]:
+    """Rows (text, labels, domain); domain is 'synthetic', 'social' or 'service'."""
     rng = random.Random(seed)
     X, Y = _synthetic(rng)
+    D = ["synthetic"] * len(X)
     if real:
-        Xr, Yr = _real(rng)
+        Xr, Yr, Dr = _real(rng)
         X += Xr
         Y += Yr
-    return X, Y
+        D += Dr
+    return X, Y, D
 
 
-# log-odds thresholds per label, chosen on realdata/val (see module docstring)
-THRESHOLDS = {"P02": 1.0, "P03": 1.5, "P04": 1.0, "P09": 1.0}
+# Each head only sees domains in which it has positives. All real P03 positives
+# are social-media posts; trained against customer-service negatives as well, the
+# P03 head learned "social-media register = abusive" and flagged 50% of real
+# music/food assistant calls (realdata/results_test_v1.json). Trained on the
+# within-domain contrast (toxic vs normal HateXplain posts, plus synthetic) it
+# has to learn the abuse itself.
+HEADS = ((("P03",), ("synthetic", "social")), (("P02", "P04", "P09"), ("synthetic", "social", "service")))
+
+# log-odds thresholds per label, chosen on realdata/val: ABCD dev and Taskmaster-2
+# hotels (reviewer load 1.4% / 2.2% of real calls), HateXplain and Civil Comments val (P03)
+THRESHOLDS = {"P02": 2.0, "P03": 4.0, "P04": 2.0, "P09": 2.0}
 
 
 class UtteranceScorer:
@@ -152,13 +167,25 @@ class UtteranceScorer:
 
     def __init__(self, thresholds: dict[str, float] | None = None, seed: int = 13, alpha: float = 0.1,
                  real: bool = True):
-        X, Y = _training_set(seed, real)
-        self.model = TfidfComplementNB(LABELS, alpha=alpha, min_df=2, fit_prior=False).fit(X, Y)
+        X, Y, D = _training_set(seed, real)
+        F = [features(x) for x in X]
+        self.heads = []
+        for labels, domains in HEADS:
+            rows = [i for i, d in enumerate(D) if d in domains]
+            model = TfidfComplementNB(labels, alpha=alpha, min_df=2, fit_prior=False)
+            self.heads.append(model.fit([X[i] for i in rows], [Y[i] for i in rows], [F[i] for i in rows]))
         self.thresholds = dict(THRESHOLDS if thresholds is None else thresholds)
         self.n_train = len(X)
 
+    def decision(self, text: str) -> dict[str, float]:
+        f = features(text)
+        out: dict[str, float] = {}
+        for head in self.heads:
+            out.update(head.decision(text, f))
+        return out
+
     def score_texts(self, texts: list[str]) -> list[dict[str, float]]:
-        return [self.model.decision(t) for t in texts]
+        return [self.decision(t) for t in texts]
 
     def suspicions(self, view: CallView, res: AuditResult) -> list[dict[str, Any]]:
         idx = view.agent_turns()

@@ -2,7 +2,7 @@
 **Candidate Name:** Satvik Jindal
 **Institution & Roll Identifier:** Vellore Institute of Technology, Chennai | 23BPS1123
 **GitHub Repository Link:** https://github.com/yaeboye/yubi-challenge-voiceguard
-**Target Commit Hash:** ad919d2bf83f752803433c9d29ce3bc4765dda69 (code freeze; the single commit after it only fills in this line)
+**Target Commit Hash:** PENDING
 
 ## 1. Problem Definition
 At 100k calls/day humans can only sample, so the auditor must be trustworthy. It must catch paraphrased, obfuscated, ASR-garbled violations, including cross-call ones (frequency, DNC). It must not drown reviewers in false alarms and must never silently pass a call it could not check.
@@ -14,7 +14,7 @@ At 100k calls/day humans can only sample, so the auditor must be trustworthy. It
 
 **Trade-offs:**
 - **Cascade.** Rules (explainable, ~1 ms) first. ML may only route to REVIEW. The LLM judge sees only the REVIEW queue.
-- **Pure-Python classifier over scikit-learn.** Cold build fell from 119 s to 20 s. AUC went 0.94 → 0.91, within noise.
+- **Pure-Python classifier over scikit-learn:** cold build 119 s → 20 s.
 
 ## 3. User Interface
 - HTML dashboard: KPIs, per-policy bars, CIs, integrity, call explorer with highlighted redacted evidence.
@@ -23,7 +23,7 @@ At 100k calls/day humans can only sample, so the auditor must be trustworthy. It
 
 ## 4. System Architecture & Technical Approach
 - **Formulation:** verdict = max over lattice PASS<FLAG<REVIEW<FAIL of evidence severities, so evidence only tightens.
-- **Normalisation:** Unicode/homoglyph folding, ASR filler removal, spoken digits → numerals, and a squeezed view (letter runs collapsed) with an offset map back to the original text.
+- **Normalisation:** Unicode/homoglyph folding, ASR filler removal, spoken digits → numerals, letter-run squeezing with an offset map back to the original.
 - **Detectors:**
   - 12 stateless detectors plus a per-customer ledger.
   - PII confirmed by Verhoeff/Luhn.
@@ -47,7 +47,9 @@ At 100k calls/day humans can only sample, so the auditor must be trustworthy. It
 **Adversarial tests:** homoglyphs, leetspeak, spacing, Hinglish, 19:00:00 boundary, NRI time zones, injection refusals, Hypothesis fuzzing.
 
 ## 6. Empirical Benchmarks
-Docker, 8 workers (16-core laptop). Synthetic labelled corpora, 5,000 calls; 35% of violating turns adversarially perturbed. Brackets are 95% Wilson CIs.
+Docker, 8 workers. Brackets are 95% Wilson CIs.
+
+**Synthetic** (5,000 labelled calls each; 35% of violating turns perturbed):
 
 | Corpus | Precision | Recall | Call false alarms |
 |---|---|---|---|
@@ -55,25 +57,29 @@ Docker, 8 workers (16-core laptop). Synthetic labelled corpora, 5,000 calls; 35%
 | **Blind (never tuned)** | **0.999** [.997,1] | **0.899** [.888,.909] | 0.04% |
 | 100% adversarial | 0.994 | 0.991 | 0.60% |
 
-- **Throughput:** 6,900 calls/s; p99 1.6 ms/call; 100k calls in 14 s.
-- **ML net on blind:** silent misses 183 → 111 calls, at 11% REVIEW on clean calls.
-- **Honesty:**
-  - Blind-1 was spent on development.
-  - Blind-2 scored F1 0.903 at freeze, then 0.994 after its two exposed bugs were fixed.
-  - Blind-3 is reported.
-  - Data is synthetic and author-written.
+**Real, human-written** (7 public datasets; test splits locked before tuning):
+
+| Test set | Frozen | Tuned |
+|---|---|---|
+| ABCD service chats: calls sent to REVIEW | 44% | 1.8% |
+| **Fresh Taskmaster-2 domain (blind): REVIEW / false FLAG-FAIL** | – | **3.5% / 0.27%** |
+| HateXplain abuse precision / recall | 0.73 / 0.24 | 0.81 / 0.66 |
+
+- ABCD alarms, adjudicated by hand: 37 true (agents ask for PINs), 3 false.
+- **Throughput:** 6,500 calls/s; p99 1.7 ms; 100k calls in 15 s.
+- **Honesty:** Blind-1 was spent on development; Blind-2 went 0.903 → 0.994 F1 after fixes; Blind-3 is reported. Real-data fixes were verified on a never-scored domain.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-- **Weakness:** blind recall on P02/P03 (0.56/0.60) for novel paraphrases. Lexical rules plateau. Next: an embedding tier, and LLM sampling of PASS calls for drift.
+- **Weakness:** novel paraphrases (blind P02/P03 recall 0.56/0.60), abuse without insult words (Civil Comments recall 0.09), injection attacks (recall 0.38). Next: an embedding tier and LLM sampling of PASS calls.
 - **At 10× (1M calls/day):**
-  - Bottlenecks: single-node ingest/merge holding a day in memory; the streaming store's process lock; LLM cost at 11% REVIEW.
-  - Remediation: Kafka keyed by `customer_id` (partition = ledger shard), stateless workers on Postgres row-locked ledgers, streaming merge to object storage, and a higher ML threshold.
+  - Bottlenecks: single-node ingest/merge holding a day in memory; the streaming store's process lock; LLM cost of the REVIEW queue.
+  - Remediation: Kafka keyed by `customer_id` (partition = ledger shard), stateless workers on Postgres row-locked ledgers, streaming merge to object storage.
 
 ## 8. AI Assistance Audit Log
-**Tool:** Claude Code (Claude Opus 5.5) for code, tests and docs. Every change was validated by the test suite and benchmarks.
+**Tool:** Claude Code (Claude Opus 5.5) for code, tests and docs. Every change was validated by tests and benchmarks.
 
 **Flaws caught:**
-1. **Lexicon collision.** Squeezing letter runs (to defeat "stuuupid") turned the Hinglish lexicon entry "arre" into "are", so "there are many cheats online" was flagged as abuse. Found via holdout P03 precision 0.49. Fixed, plus a regression test.
-2. **Wrong concurrency assumption.** A test expected 37 frequency flags from 40 concurrent shuffled calls; it got 35. There was no lost update: calls judged before earlier calls arrived are inherently stale. Restated the guarantee and added `reconcile()`.
+1. **Lexicon collision.** Squeezing letter runs (to defeat "stuuupid") turned the Hinglish lexicon entry "arre" into "are", so "there are many cheats online" was flagged as abuse. Caught by holdout P03 precision 0.49; regression test added.
+2. **Wrong concurrency assumption.** A test expected exact frequency flags under concurrent shuffled delivery. The gap was inherent staleness, not lost updates; I restated the guarantee and added `reconcile()`.
 3. **Homoglyph folding ran before lower-casing**, so Cyrillic "ОТР" evaded P02. A unit test caught it.
-4. **Escape bugs:** `\b` written as a backspace byte, and the unmatchable `transfer(?:ring)?`. Fixed with a config lint.
+4. **Domain confound in its ML design.** Every real abuse example was a social-media post, so the abuse head learned "social-media style = abusive", flagging 50% of real music/food calls. Locked test data exposed it; per-domain heads fixed it.

@@ -30,6 +30,9 @@ def test_splits_are_disjoint():
             for b in ids:
                 if a < b:
                     assert not ids[a] & ids[b], f"{name}: {a}/{b} overlap"
+    tm2 = [{r["id"] for r in load(s, n)} for s, n in (("train", "dialogues_tm2_flights"), ("val", "dialogues_tm2_hotels"),
+                                                      ("test", "dialogues_taskmaster2"), ("test2", "dialogues_tm2_fresh"))]
+    assert sum(map(len, tm2)) == len(set().union(*tm2)), "Taskmaster-2 splits overlap"
 
 
 def test_ml_training_never_reads_test_split(monkeypatch):
@@ -43,9 +46,9 @@ def test_ml_training_never_reads_test_split(monkeypatch):
         return real_load(split, name, root)
 
     monkeypatch.setattr(realeval, "load", spy)
-    X, _ = ml._training_set()
+    X, _, domains = ml._training_set()
     assert seen and set(seen) == {"train"}
-    assert len(X) > 10_000
+    assert len(X) > 10_000 and {"synthetic", "social", "service"} <= set(domains)
 
 
 def test_real_texts_become_valid_calls():

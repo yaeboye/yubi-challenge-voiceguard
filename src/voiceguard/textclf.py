@@ -58,8 +58,10 @@ class TfidfComplementNB:
             out.update({t: x / norm for t, x in block.items()})
         return out
 
-    def fit(self, texts: Sequence[str], y: Sequence[Iterable[str]]) -> "TfidfComplementNB":
-        feats = [features(t) for t in texts]
+    def fit(self, texts: Sequence[str], y: Sequence[Iterable[str]],
+            feats: Sequence[Counter[str]] | None = None) -> "TfidfComplementNB":
+        # feats: precomputed features(texts), when several models share a corpus
+        feats = list(feats) if feats is not None else [features(t) for t in texts]
         n = len(feats)
         df: Counter[str] = Counter()
         for f in feats:
@@ -89,8 +91,8 @@ class TfidfComplementNB:
             self.b[lab] = math.log(prior / (1 - prior)) if self.fit_prior else 0.0
         return self
 
-    def decision(self, text: str) -> dict[str, float]:
-        x = self._tfidf(features(text))
+    def decision(self, text: str, feats: Counter[str] | None = None) -> dict[str, float]:
+        x = self._tfidf(feats if feats is not None else features(text))
         return {lab: self.b[lab] + sum(v * self.w[lab].get(t, 0.0) for t, v in x.items()) for lab in self.labels}
 
     def predict_proba(self, text: str, temperature: float = 1.0) -> dict[str, float]:

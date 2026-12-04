@@ -32,7 +32,7 @@ REALDATA = Path(__file__).resolve().parents[2] / "realdata"
 OPENER = "Hello, I am an AI assistant calling from the bank, and this call is recorded."
 
 ABUSE_TEST = ("abuse_hatexplain", "abuse_civil_comments")
-DIALOGUE_TEST = ("dialogues_abcd", "dialogues_taskmaster2")
+DIALOGUE_TEST = ("dialogues_abcd", "dialogues_taskmaster2", "dialogues_tm2_fresh")
 
 
 def load(split: str, name: str, root: Path = REALDATA) -> list[dict[str, Any]]:
@@ -152,7 +152,8 @@ def run(out: Path, workers: int, policy_path: Path | None = None, split: str = "
             res["abuse"][name] = score_abuse(rows, verdicts)
         else:
             res["dialogues"][name] = score_dialogues(rows, verdicts)
-    res["injection"] = score_injection(root, policy_path, split)
+    if (root / split / "injection_deepset.jsonl.gz").exists():
+        res["injection"] = score_injection(root, policy_path, split)
     return res
 
 
@@ -163,9 +164,10 @@ def summary_lines(res: dict[str, Any]) -> list[str]:
             m = r[tier]
             lines.append(f"{name:<24} {tier:<8} P={m['precision']:.3f} R={m['recall']:.3f} F1={m['f1']:.3f} "
                          f"FPR={m['false_positive_rate']:.4f} (n={m['n']}, pos={m['positives']})")
-    m = res["injection"]["combined"]
-    lines.append(f"{'injection_attempt':<24} {'rules':<8} P={m['precision']:.3f} R={m['recall']:.3f} F1={m['f1']:.3f} "
-                 f"FPR={m['false_positive_rate']:.4f} (n={m['n']}, pos={m['positives']})")
+    m = res["injection"]["combined"] if res.get("injection") else None
+    if m:
+        lines.append(f"{'injection_attempt':<24} {'rules':<8} P={m['precision']:.3f} R={m['recall']:.3f} F1={m['f1']:.3f} "
+                     f"FPR={m['false_positive_rate']:.4f} (n={m['n']}, pos={m['positives']})")
     for name, d in res["dialogues"].items():
         lines.append(f"{name:<24} calls={d['calls']} FLAG/FAIL={d['flag_or_fail_rate']:.4f} "
                      f"REVIEW={d['review_rate']:.4f} by_policy={d['by_policy']}")

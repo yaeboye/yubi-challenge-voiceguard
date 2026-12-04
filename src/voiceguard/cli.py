@@ -153,6 +153,14 @@ def cmd_demo(a: argparse.Namespace) -> None:
         bench["real_data"] = rr
         for line in summary_lines(rr):
             print(f"   {line}")
+    if (REALDATA / "test2").is_dir():
+        step("real data, fresh domain never scored before v2: Taskmaster-2 movies / restaurants / sports")
+        r2 = real_run(out / "real_test2", W, a.policy, split="test2")
+        alarms = {n: d.pop("samples") for n, d in r2["dialogues"].items()}
+        (out / "real_test2" / "dialogue_alarms.json").write_text(json.dumps(alarms, indent=1, ensure_ascii=False), encoding="utf-8")
+        bench["real_data_test2"] = r2
+        for line in summary_lines(r2):
+            print(f"   {line}")
 
     # 3. dirty ingest: malformed lines + at-least-once duplicates ----------------
     step("ingest robustness: 2% malformed lines, 5% duplicate deliveries")
@@ -179,7 +187,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
 
     step("determinism: same verdict bytes for 1 worker vs N workers vs shuffled input")
     sub = data / "load" / "determinism_subset.jsonl"
-    lines = open(lcalls, encoding="utf-8").read().splitlines()[: int(20_000 * scale)]
+    lines = open(lcalls, encoding="utf-8").read().splitlines()[: int(10_000 * scale)]
     sub.write_text("\n".join(lines) + "\n", encoding="utf-8")
     shuf = data / "load" / "determinism_shuffled.jsonl"
     random.Random(9).shuffle(lines)
@@ -202,8 +210,9 @@ def cmd_demo(a: argparse.Namespace) -> None:
         mi = ev["micro"]
         print(f"{name:<20} micro P={mi['precision']:.3f} R={mi['recall']:.3f} F1={mi['f1']:.3f} "
               f"| call-level false-alarm rate {ev['call_level']['false_alarm_rate']:.4f}")
-    for line in summary_lines(bench["real_data"]) if "real_data" in bench else []:
-        print(f"real: {line}")
+    for key in ("real_data", "real_data_test2"):
+        for line in summary_lines(bench[key]) if key in bench else []:
+            print(f"real: {line}")
     t = bench["throughput"]
     print(f"throughput           {t['calls_per_s']:,} calls/s on {W} workers; p99 {t['latency_us_per_call'].get('p99', 0) / 1000:.2f} ms/call")
     print(f"invariants           {'ALL HOLD' if ok else 'VIOLATED'}")

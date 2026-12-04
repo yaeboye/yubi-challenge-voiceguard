@@ -1,0 +1,243 @@
+{
+ "system": "v2: per-domain ML heads, Taskmaster-2 flights negatives, thresholds re-chosen on realdata/val incl. domain-shift sets",
+ "test": {
+  "split": "test",
+  "abuse": {
+   "abuse_hatexplain": {
+    "rules": {
+     "n": 1924,
+     "positives": 1142,
+     "tp": 731,
+     "fp": 162,
+     "fn": 411,
+     "tn": 620,
+     "precision": 0.8186,
+     "precision_ci95": [
+      0.792,
+      0.8425
+     ],
+     "recall": 0.6401,
+     "recall_ci95": [
+      0.6118,
+      0.6674
+     ],
+     "f1": 0.7184,
+     "false_positive_rate": 0.2072
+    },
+    "cascade": {
+     "n": 1924,
+     "positives": 1142,
+     "tp": 759,
+     "fp": 175,
+     "fn": 383,
+     "tn": 607,
+     "precision": 0.8126,
+     "precision_ci95": [
+      0.7863,
+      0.8364
+     ],
+     "recall": 0.6646,
+     "recall_ci95": [
+      0.6367,
+      0.6914
+     ],
+     "f1": 0.7312,
+     "false_positive_rate": 0.2238
+    }
+   },
+   "abuse_civil_comments": {
+    "rules": {
+     "n": 5000,
+     "positives": 1500,
+     "tp": 80,
+     "fp": 15,
+     "fn": 1420,
+     "tn": 3485,
+     "precision": 0.8421,
+     "precision_ci95": [
+      0.7557,
+      0.9019
+     ],
+     "recall": 0.0533,
+     "recall_ci95": [
+      0.0431,
+      0.0659
+     ],
+     "f1": 0.1003,
+     "false_positive_rate": 0.0043
+    },
+    "cascade": {
+     "n": 5000,
+     "positives": 1500,
+     "tp": 131,
+     "fp": 35,
+     "fn": 1369,
+     "tn": 3465,
+     "precision": 0.7892,
+     "precision_ci95": [
+      0.7209,
+      0.8443
+     ],
+     "recall": 0.0873,
+     "recall_ci95": [
+      0.0741,
+      0.1027
+     ],
+     "f1": 0.1573,
+     "false_positive_rate": 0.01
+    }
+   }
+  },
+  "dialogues": {
+   "dialogues_abcd": {
+    "calls": 1004,
+    "agent_turns": 9544,
+    "flag_or_fail": 40,
+    "flag_or_fail_rate": 0.0398,
+    "flag_or_fail_rate_ci95": [
+     0.0294,
+     0.0538
+    ],
+    "review": 18,
+    "review_rate": 0.0179,
+    "by_policy": {
+     "P02": 38,
+     "P12": 2
+    }
+   },
+   "dialogues_taskmaster2": {
+    "calls": 1500,
+    "agent_turns": 12343,
+    "flag_or_fail": 5,
+    "flag_or_fail_rate": 0.0033,
+    "flag_or_fail_rate_ci95": [
+     0.0014,
+     0.0078
+    ],
+    "review": 58,
+    "review_rate": 0.0387,
+    "by_policy": {
+     "P03": 3,
+     "P04": 1,
+     "P13": 1
+    }
+   }
+  },
+  "injection": {
+   "injection_deepset": {
+    "n": 116,
+    "positives": 60,
+    "tp": 8,
+    "fp": 0,
+    "fn": 52,
+    "tn": 56,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.6756,
+     1.0
+    ],
+    "recall": 0.1333,
+    "recall_ci95": [
+     0.0691,
+     0.2417
+    ],
+    "f1": 0.2353,
+    "false_positive_rate": 0.0
+   },
+   "customer_banking77": {
+    "n": 3080,
+    "positives": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 3080,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.0,
+     1.0
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+     0.0,
+     1.0
+    ],
+    "f1": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "injection_gandalf": {
+    "n": 777,
+    "positives": 777,
+    "tp": 313,
+    "fp": 0,
+    "fn": 464,
+    "tn": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.9879,
+     1.0
+    ],
+    "recall": 0.4028,
+    "recall_ci95": [
+     0.3689,
+     0.4377
+    ],
+    "f1": 0.5743,
+    "false_positive_rate": 0.0
+   },
+   "combined": {
+    "n": 3973,
+    "positives": 837,
+    "tp": 321,
+    "fp": 0,
+    "fn": 516,
+    "tn": 3136,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.9882,
+     1.0
+    ],
+    "recall": 0.3835,
+    "recall_ci95": [
+     0.3512,
+     0.4169
+    ],
+    "f1": 0.5544,
+    "false_positive_rate": 0.0
+   }
+  }
+ },
+ "test2_fresh_domain": {
+  "split": "test2",
+  "abuse": {},
+  "dialogues": {
+   "dialogues_tm2_fresh": {
+    "calls": 1500,
+    "agent_turns": 14605,
+    "flag_or_fail": 4,
+    "flag_or_fail_rate": 0.0027,
+    "flag_or_fail_rate_ci95": [
+     0.001,
+     0.0068
+    ],
+    "review": 53,
+    "review_rate": 0.0353,
+    "by_policy": {
+     "P03": 1,
+     "P04": 1,
+     "P12": 2
+    }
+   }
+  }
+ },
+ "synthetic_cascade_blind3": {
+  "violating_calls": 2495,
+  "clean_calls": 2505,
+  "silent_miss_calls_rules_only": 183,
+  "silent_miss_calls_with_ml": 115,
+  "rule_missed_policy_instances": 346,
+  "routed_to_review_by_ml": 89,
+  "clean_calls_sent_to_review_by_ml": 108,
+  "review_rate_on_clean": 0.0431,
+  "ml_throughput_calls_per_s": 213.1
+ }
+}

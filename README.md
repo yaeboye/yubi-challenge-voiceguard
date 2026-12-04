@@ -5,16 +5,16 @@
 **Yubi Engineering Campus Challenge, Problem 4.** VoiceGuard continuously audits transcripts from autonomous voice agents (collections, wealth sales, support) at **100,000 calls/day** against 15 regulatory and safety policies. Every verdict comes with redacted evidence that points at the exact span of text, and the auditing pipeline proves its own invariants on every run.
 
 ```
-make run          # build the container + full evaluation on sample data (≈ 20 s build + ≈ 75 s run)
+make run          # build the container + full evaluation, synthetic and real data (≈ 20 s build + ≈ 100 s run)
 ```
 
 No `make`? Run `docker build -t voiceguard . && docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/app/out" voiceguard`.
-Results: `out/benchmark.json`, `out/holdout/report.html` (interactive dashboard), per-corpus `verdicts.jsonl`.
+Results: `out/benchmark.json`, `out/holdout/report.html` (interactive dashboard), per-corpus `verdicts.jsonl`, `out/real/` (real-data runs).
 
 | Command | What it does |
 |---|---|
 | `make run` | build the image, then generate → audit → benchmark → report (exits non-zero if any invariant fails) |
-| `make test` | 130 automated tests in the container: unit, property-based (Hypothesis), invariant, concurrency, API |
+| `make test` | 135 automated tests in the container: unit, property-based (Hypothesis), invariant, concurrency, API |
 | `make serve` | real-time HTTP API on `:8080` (OpenAPI at `/docs`) |
 | `python -m voiceguard audit calls.jsonl --out out/run [--ml] [--judge anthropic\|openai\|mock]` | audit your own data |
 
@@ -33,7 +33,7 @@ flowchart LR
   subgraph Worker["Worker (calls sorted by start_ts, call_id)"]
     N[normalise: Unicode fold, homoglyphs, fillers, spoken digits → numerals, squeeze + offset map] --> T1
     T1["Tier 1 · rules: 12 detectors, negation scoping, checksum-validated PII"] --> L["customer ledger: frequency cap, do-not-call"]
-    L --> T2["Tier 2 · ML recall net (TF-IDF + Complement NB) → REVIEW only"]
+    L --> T2["Tier 2 · ML recall net (TF-IDF + Complement NB, trained on real + synthetic text) → REVIEW only"]
   end
   W1 & W2 & Wn --> M[merge, sort by call_id, sha256]
   M --> T3["Tier 3 · LLM judge (optional): REVIEW queue only, PII-redacted, budgeted"]
@@ -100,10 +100,38 @@ Labelled synthetic corpora (5,000 calls each, about 50% containing at least one 
 | **blind3 (out-of-distribution)** | **written after rules were frozen; never tuned on** | **0.999** [0.997, 1.000] | **0.899** [0.888, 0.909] | **0.946** | **0.04%** |
 | stress | 100% adversarial (ASR noise, homoglyphs, leetspeak, stretching) | 0.994 | 0.991 | 0.992 | 0.60% |
 
-- **Throughput:** 100,000 calls in 14.4 s, about **6,900 calls/s**, p50 0.81 ms, p99 1.64 ms per call. That's about 6,000× headroom over 100k calls/day.
-- **Cascade on blind3:** rules alone let 183 violating calls PASS silently. With the ML net, 111 do. The ML net sends 11% of clean calls to REVIEW; that is the cost knob (`threshold` in `ml.py`).
+- **Throughput:** 100,000 calls in 15.4 s, about **6,500 calls/s**, p50 0.86 ms, p99 1.73 ms per call. That's about 5,600× headroom over 100k calls/day.
+- **Cascade on blind3:** rules alone let 183 violating calls PASS silently. With the ML net, 115 do. The ML net sends 4.3% of clean synthetic calls to REVIEW; the per-label `THRESHOLDS` in `ml.py` are the cost knob.
 - **Ingest robustness:** with 2% malformed lines and 5% duplicate deliveries, 44 lines were quarantined and 107 duplicates dropped, and line conservation held.
 - Out-of-distribution recall is weakest on P02/P03 (novel paraphrases). That is where the ML and LLM tiers earn their keep. See `SUBMISSION.md §6–7`.
+
+### Real, human-written data (`realdata/`, also run by `make run`)
+
+Synthetic data can only show the system catches what its author imagined. Seven public datasets
+(about 200 MB of text, no audio) test it on language nobody wrote for it. They are split into train / val / test,
+the test splits were committed and scored with the frozen system **before** any tuning, and tuning used
+train/val only. Full protocol, licences and what was seen when: [`realdata/README.md`](realdata/README.md).
+
+| Real test set | What it measures | Frozen system (synthetic-only) | After real-data tuning |
+|---|---|---|---|
+| ABCD: 1,004 real customer-service chats | calls sent to REVIEW (reviewer load) | 44.4% | **1.8%** |
+| Taskmaster-2 food + music: 1,500 real dialogues | calls sent to REVIEW | 44.0% | **3.9%** (v1: 50%, see below) |
+| **Taskmaster-2 movies / restaurants / sports: 1,500, never seen before the final version** | calls sent to REVIEW · false FLAG/FAIL | n/a | **3.5% · 0.27%** |
+| ABCD: FLAG/FAIL, adjudicated by hand | true violations / false alarms | | 37 / 3 (agents really ask for PINs and card numbers) |
+| HateXplain: 1,924 human-labelled posts | abuse (P03) precision / recall | 0.73 / 0.24 | **0.81 / 0.66** |
+| Civil Comments: 5,000 (cross-dataset) | abuse (P03) precision / recall | 0.71 / 0.08 | 0.79 / 0.09 |
+| deepset + Gandalf attacks vs Banking77 queries | injection-attempt precision / recall | 1.00 / 0.38 | unchanged |
+
+What real data changed:
+- **The original ML net was unusable on real calls.** Trained on synthetic text only, it sent 44% of real, compliant calls to REVIEW.
+  Real negatives fixed in-domain load (ABCD 1.8%), but the first tuned version (v1) still sent 50% of music/food calls to REVIEW.
+  The cause was a **domain confound**: every real abuse example is a social-media post, so the abuse head learned
+  "social-media style = abusive". Training each head only on domains where it has positives (`HEADS` in `ml.py`) fixed it,
+  and a fresh domain held out for exactly this check confirms it (3.5%).
+- **Rules found real gaps:** PIN asks phrased as questions ("can I have your security pin"), slurs that annotators marked as
+  abusive, and "police" as a band name or "refund police". All were fixed from train/val examples only.
+- **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09) and injection attacks that don't use
+  stock phrases (recall 0.38). The LLM tier is meant for these.
 
 ## 5. Input format
 
@@ -140,6 +168,8 @@ The streaming path uses SQLite (WAL) with an `IMMEDIATE` transaction per call:
 
 ```
 config/policy.toml        policy pack: catalogue, params, phrase sets (versioned by hash)
+realdata/                 real public datasets: train / val / test / test2 splits, results, adjudication
+scripts/build_realdata.py rebuilds realdata/ from the original downloads (sha256-verified)
 src/voiceguard/
   normalize.py            canonical / squeezed / de-obfuscated views + offset map
   pii.py                  Verhoeff (Aadhaar), Luhn (cards), PAN; redaction
@@ -152,8 +182,9 @@ src/voiceguard/
   textclf.py, ml.py       dependency-free TF-IDF + Complement NB recall net
   judge.py                LLM adjudication (Anthropic / OpenAI-compatible / mock)
   datagen.py, bench.py    labelled corpus generator (dev/holdout/blind splits), metrics with Wilson CIs
+  realeval.py             evaluation on real data (abuse, injection, dialogue false alarms)
   report.py, cli.py       HTML dashboard, CLI and end-to-end demo
-tests/                    130 tests (CI: .github/workflows/ci.yml runs them and a timed `make run`)
+tests/                    135 tests (CI: .github/workflows/ci.yml runs them and a timed `make run`)
 ```
 
 **Reproducibility:**

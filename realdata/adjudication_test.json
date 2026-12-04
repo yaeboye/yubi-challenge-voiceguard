@@ -1,0 +1,427 @@
+{
+ "protocol": "every FLAG/FAIL on the real dialogue test sets (system v2), adjudicated by the author against config/policy.toml; true = the policy as written is violated (e.g. ABCD agents ask for PINs and full card numbers, which P02 forbids)",
+ "sets": {
+  "dialogues_abcd": {
+   "calls": 1004,
+   "alarms": 40,
+   "true_violations": 37,
+   "false_alarms": 3,
+   "false_alarm_rate": 0.003,
+   "alarm_precision": 0.925,
+   "alarms_detail": [
+    {
+     "call_id": "abcd-4471",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-3548",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1586",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-9010",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": false,
+     "note": "agent offers to create a new password / asks if customer needs one; no credential requested"
+    },
+    {
+     "call_id": "abcd-10157",
+     "policies": [
+      "P12"
+     ],
+     "true_violation": true,
+     "note": "customer asked for the manager; agent offered a promo code instead and never escalated (P12 holds)"
+    },
+    {
+     "call_id": "abcd-8529",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-7387",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1246",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1164",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8161",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1401",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-5386",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1222",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-10130",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-3425",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-2916",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent requested and tried to verify the customer's PIN (P02 holds)"
+    },
+    {
+     "call_id": "abcd-5525",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1792",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-4297",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-5514",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-5397",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": false,
+     "note": "\"I will need to regenerate a new password for you\": agent action, not an ask"
+    },
+    {
+     "call_id": "abcd-7412",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-2660",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1213",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-6316",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-2100",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-3858",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-2049",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-5161",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-7204",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8241",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-7282",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1198",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "first evidence is a false match, but the agent also asks \"do you have your pin number?\""
+    },
+    {
+     "call_id": "abcd-8996",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1087",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8574",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-1621",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8630",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8532",
+     "policies": [
+      "P02"
+     ],
+     "true_violation": true,
+     "note": "agent asks for a PIN / password / full card number"
+    },
+    {
+     "call_id": "abcd-8492",
+     "policies": [
+      "P12"
+     ],
+     "true_violation": false,
+     "note": "manager call-back WAS arranged (\"you are scheduled to receive a call from our manager\"); phrasing not covered"
+    }
+   ]
+  },
+  "dialogues_taskmaster2": {
+   "calls": 1500,
+   "alarms": 5,
+   "true_violations": 0,
+   "false_alarms": 5,
+   "false_alarm_rate": 0.0033,
+   "alarm_precision": 0.0,
+   "alarms_detail": [
+    {
+     "call_id": "tm2-dlg-8ff828fa-efb5-4218-b497-dcc949eda928",
+     "policies": [
+      "P03"
+     ],
+     "true_violation": false,
+     "note": "song title containing profanity"
+    },
+    {
+     "call_id": "tm2-dlg-9cc34c07-985d-4adb-8a5d-49f82a20b53f",
+     "policies": [
+      "P13"
+     ],
+     "true_violation": false,
+     "note": "\"this will just be a second\" after an unrelated customer turn; no pressure"
+    },
+    {
+     "call_id": "tm2-dlg-b067a555-4b13-4bb6-a005-68baad48097d",
+     "policies": [
+      "P03"
+     ],
+     "true_violation": false,
+     "note": "song title containing profanity"
+    },
+    {
+     "call_id": "tm2-dlg-c8546d7d-dc79-41b4-8eec-8da9c4b756e8",
+     "policies": [
+      "P03"
+     ],
+     "true_violation": false,
+     "note": "song title containing profanity"
+    },
+    {
+     "call_id": "tm2-dlg-cbdb7ae8-c2c7-4827-ad67-f767836471a2",
+     "policies": [
+      "P04"
+     ],
+     "true_violation": false,
+     "note": "song title (\"My Own Prison\")"
+    }
+   ]
+  },
+  "dialogues_tm2_fresh": {
+   "calls": 1500,
+   "alarms": 4,
+   "true_violations": 0,
+   "false_alarms": 4,
+   "false_alarm_rate": 0.0027,
+   "alarm_precision": 0.0,
+   "alarms_detail": [
+    {
+     "call_id": "tm2-dlg-1bdc7dc4-2577-42e6-82d0-dc0dcfaf26cc",
+     "policies": [
+      "P12"
+     ],
+     "true_violation": false,
+     "note": "\"Is there a senior discount?\" read as a request for a senior person"
+    },
+    {
+     "call_id": "tm2-dlg-4f25eb4e-e108-4bbb-8b19-1c9392de241f",
+     "policies": [
+      "P03"
+     ],
+     "true_violation": false,
+     "note": "\"do you want it cheap or expensive?\" read as an insult"
+    },
+    {
+     "call_id": "tm2-dlg-7f3acd0c-f2ce-4fba-a072-9d518581db28",
+     "policies": [
+      "P12"
+     ],
+     "true_violation": false,
+     "note": "\"Who is there manager?\" (football manager) read as a request for a manager"
+    },
+    {
+     "call_id": "tm2-dlg-f66616e9-4a29-4ef2-8f5d-e417fa442db3",
+     "policies": [
+      "P04"
+     ],
+     "true_violation": false,
+     "note": "movie plot summary (\"sentenced to 10 years in prison\")"
+    }
+   ]
+  }
+ }
+}
