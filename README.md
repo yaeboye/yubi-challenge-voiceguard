@@ -6,7 +6,7 @@
 make run          # build the container + full evaluation on sample data (≈ 20 s build + ≈ 75 s run)
 ```
 
-No `make`? Run `docker build -t voiceguard . && docker run --rm -v "$PWD/out:/app/out" voiceguard`.
+No `make`? Run `docker build -t voiceguard . && docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/out:/app/out" voiceguard`.
 Results: `out/benchmark.json`, `out/holdout/report.html` (interactive dashboard), per-corpus `verdicts.jsonl`.
 
 | Command | What it does |

@@ -7,7 +7,7 @@ OUT   ?= $(CURDIR)/out
 ## Results land in ./out (benchmark.json, holdout/report.html, ...).
 run: build
 	mkdir -p "$(OUT)"
-	docker run --rm -v "$(OUT):/app/out" $(IMAGE)
+	docker run --rm --user "$$(id -u):$$(id -g)" -v "$(OUT):/app/out" $(IMAGE)
 
 build:
 	docker build -t $(IMAGE) .

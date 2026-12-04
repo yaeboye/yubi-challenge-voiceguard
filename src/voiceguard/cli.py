@@ -60,6 +60,21 @@ def cmd_serve(a: argparse.Namespace) -> None:
     uvicorn.run(create_app(a.db, a.policy, a.ml), host=a.host, port=a.port, log_level="info")
 
 
+def _writable_dir(p: Path) -> Path:
+    """A bind-mounted output dir owned by another uid must not kill the run."""
+    try:
+        p.mkdir(parents=True, exist_ok=True)
+        probe = p / ".write_probe"
+        probe.write_text("ok")
+        probe.unlink()
+        return p
+    except OSError as e:
+        alt = Path(os.environ.get("TMPDIR", "/tmp")) / "voiceguard-out"
+        print(f"WARNING: {p} is not writable ({e.strerror}); writing results to {alt} instead", file=sys.stderr)
+        alt.mkdir(parents=True, exist_ok=True)
+        return alt
+
+
 def _file_sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -72,7 +87,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
     from .report import build_report
 
     t_all = time.perf_counter()
-    out = Path(a.out)
+    out = _writable_dir(Path(a.out))
     data = out / "data"
     W = _workers(a.workers)
     pack = load_policy(a.policy)
