@@ -1,5 +1,5 @@
 {
- "protocol": "every FLAG/FAIL on the real dialogue test sets (system v2), adjudicated by the author against config/policy.toml; true = the policy as written is violated (e.g. ABCD agents ask for PINs and full card numbers, which P02 forbids)",
+ "protocol": "every FLAG/FAIL on the real dialogue test sets (system v2), adjudicated by the author against config/policy.toml; true = the policy as written is violated (e.g. ABCD agents ask for PINs and full card numbers, which P02 forbids); final system includes the Hinglish lexicon (added after v2), so test2 counts reflect it",
  "sets": {
   "dialogues_abcd": {
    "calls": 1004,
@@ -383,12 +383,20 @@
   },
   "dialogues_tm2_fresh": {
    "calls": 1500,
-   "alarms": 4,
+   "alarms": 5,
    "true_violations": 0,
-   "false_alarms": 4,
-   "false_alarm_rate": 0.0027,
+   "false_alarms": 5,
+   "false_alarm_rate": 0.0033,
    "alarm_precision": 0.0,
    "alarms_detail": [
+    {
+     "call_id": "tm2-dlg-085994e1-6613-4986-9971-97445c08b850",
+     "policies": [
+      "P03"
+     ],
+     "true_violation": false,
+     "note": "Hinglish lexicon word \"randi\" matched the character name Randi in a movie synopsis (found on blind test2 after the lexicon was added; deliberately not fixed)"
+    },
     {
      "call_id": "tm2-dlg-1bdc7dc4-2577-42e6-82d0-dc0dcfaf26cc",
      "policies": [
@@ -420,6 +428,33 @@
      ],
      "true_violation": false,
      "note": "movie plot summary (\"sentenced to 10 years in prison\")"
+    }
+   ]
+  },
+  "dialogues_hiacc_adult": {
+   "calls": 664,
+   "alarms": 0,
+   "true_violations": 0,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alarm_precision": null,
+   "alarms_detail": []
+  },
+  "dialogues_cmu_hinglish": {
+   "calls": 27,
+   "alarms": 1,
+   "true_violations": 0,
+   "false_alarms": 1,
+   "false_alarm_rate": 0.037,
+   "alarm_precision": 0.0,
+   "alarms_detail": [
+    {
+     "call_id": "cmu-hinglish-2018-03-06T15:48:59.359Z",
+     "policies": [
+      "P04"
+     ],
+     "true_violation": false,
+     "note": "movie plot narrated in Hinglish (\"giraftaar kiya jata hai aur jail bheja jata hai\")"
     }
    ]
   }

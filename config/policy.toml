@@ -180,6 +180,9 @@ patterns = [
   # slurs and insults that human annotators marked as the abusive span in >= 85% of their
   # HateXplain-train occurrences (realdata/train; words that collide after squeezing, e.g. "coon" -> "con", left out)
   '\b(?:niggers?|sandniggers?|niglets?|kikes?|retard(?:s|ed)?|faggots?|faggotry|fags?|muzzies?|muzrats?|muslimes?|mudslimes?|spics?|cunts?|whores?|mudsharks?|ragheads?|beaners?|wetbacks?|gooks?|sheboons?|cucks?|negress|jigaboos?|trannys?|trannies|inbred)\b',
+  # Hinglish profanity: severity >= 7 entries of the Hinglish Profanity List (Mathur et al., ALW2 @ EMNLP 2018),
+  # minus everyday words ("chod" = leave, "banda", "shorba", "bum", "bc"/"mc") and words that squeeze into names ("booby" -> "boby")
+  '\b(?:chutia|chutiya|chutiyapa|haraami|bahenchod|bahanchod|bahencho|bancho|betichod|bhaichod|maadherchod|madarchod|machudi|raand|randwa|randi|rundi|raandsaala|bachachod|bachichod|bachchechod|bhonsriwala|bhonsdiwala|chodu|chodra|gaandu|gandu|gaand|gaandfat|gaandmasti|gaandmarau|lavda|lawda|lauda|laude|lund|lundoos|balchod|bhosadchod|bhosad|bhosda|bumchod|bhagatchod|chudai|chudaikhana|chudwaya|choot|fateychu|hazaarchu|baapchu|makhanchudai|suhaagchudai|raatchuda|fakeerchod|parichod|patichod|biwichod|khandanchod|chodoonga|chodhunga|jhant|jhaat|jhanten|phudi|kussi|katua|chinaal|chooche|choochi|chuchi)\b',
 ]
 
 [phrases.misleading]

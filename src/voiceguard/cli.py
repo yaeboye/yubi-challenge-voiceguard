@@ -223,6 +223,17 @@ def cmd_demo(a: argparse.Namespace) -> None:
         sys.exit(1)
 
 
+def cmd_hinglish(a: argparse.Namespace) -> None:
+    """Opt-in Hinglish abuse evaluation (downloads pinned data; never trains on it)."""
+    from .realeval import run_hinglish, summary_lines
+
+    out = _writable_dir(Path(a.out))
+    res = run_hinglish(out, _workers(a.workers), Path(a.file) if a.file else None, a.policy)
+    (out / "results_hinglish.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    for line in summary_lines(res):
+        print(line)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="voiceguard", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--policy", default=None, help="policy pack TOML (default: config/policy.toml)")
@@ -263,6 +274,12 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("--workers", type=int, default=None)
     d.add_argument("--scale", type=float, default=1.0, help="scale all corpus sizes (0.1 for a quick run)")
     d.set_defaults(fn=cmd_demo)
+
+    h = sub.add_parser("hinglish", help="opt-in: evaluate P03 on Hindi-English code-mixed tweets (needs network)")
+    h.add_argument("--out", default="out/hinglish")
+    h.add_argument("--workers", type=int, default=None)
+    h.add_argument("--file", default=None, help="local copy of the pinned file instead of downloading")
+    h.set_defaults(fn=cmd_hinglish)
 
     a = p.parse_args(argv)
     a.fn(a)

@@ -1,7 +1,7 @@
 IMAGE ?= voiceguard:1.0.0
 OUT   ?= $(CURDIR)/out
 
-.PHONY: run build test serve local-run local-test lock clean
+.PHONY: run build test serve hinglish local-run local-test lock clean
 
 ## One command: build the image and run the full evaluation (< 3 min).
 ## Results land in ./out (benchmark.json, holdout/report.html, ...).
@@ -19,6 +19,11 @@ test: build
 ## Real-time API on http://localhost:8080 (docs at /docs).
 serve: build
 	docker run --rm -p 8080:8080 $(IMAGE) serve --port 8080 --db /tmp/voiceguard.db
+
+## Opt-in: Hinglish (Hindi-English code-mixed) abuse evaluation. Downloads pinned data; never trains on it.
+hinglish: build
+	mkdir -p "$(OUT)"
+	docker run --rm --user "$$(id -u):$$(id -g)" -v "$(OUT):/app/out" $(IMAGE) hinglish --out /app/out/hinglish
 
 ## Without Docker (Python 3.11+): pip install --require-hashes -r requirements.lock
 local-run:

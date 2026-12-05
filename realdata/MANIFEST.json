@@ -84,6 +84,16 @@
       "url": "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/master/TM-2-2020/data/sports.json",
       "sha256": "8191531bfa5a8426b1508c396ab9886a19c7c620b443c436ec10d8d4708d0eac",
       "license": "CC-BY-4.0"
+    },
+    "hiacc_manifest.csv": {
+      "url": "https://huggingface.co/datasets/Trelis/hiacc-adult-test-eval/resolve/45782b4752f1e353173cd0b940332a984fc0a249/manifest.csv",
+      "sha256": "35980c47995eb6fc1be10dac318c480af0168b87159a9ed12122bd705409f6b1",
+      "license": "CC-BY-4.0"
+    },
+    "cmu_hinglish_test.parquet": {
+      "url": "https://huggingface.co/datasets/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/test-00000-of-00001.parquet",
+      "sha256": "75aac173d55983b24852fc30f097a60e11e9055cfef485b719e80f77d1c7767e",
+      "license": "CC-BY-SA-3.0"
     }
   },
   "files": {
@@ -94,6 +104,8 @@
     "test/dialogues_taskmaster2.jsonl.gz": "aee7f4fe0160e9214ee4f621690f142a2413a0a3f015c090c573214ba4c895c7",
     "test/injection_deepset.jsonl.gz": "3f5cc382dbd03777cf495b2bec8b542b504338a0be17d5ad349cd9f5741b2e0a",
     "test/injection_gandalf.jsonl.gz": "061e719f05c36f85ca31ef22524fe523aad3f47d6957808b5530ab427726033a",
+    "test2/dialogues_cmu_hinglish.jsonl.gz": "e225aa81314a693a9bb9c70e9e00f9a7d02e6be01ab9b6deb9b9a9701cca876f",
+    "test2/dialogues_hiacc_adult.jsonl.gz": "4e88b82afc21658da7da0b855b60268eb89d16cc4b8a44613bfc390de20da46b",
     "test2/dialogues_tm2_fresh.jsonl.gz": "9aff05e4d9748372771a4f835a83c4079b0ace60fe3826cc0e8fd3311e5554bd",
     "train/abuse_hatexplain.jsonl.gz": "08e1eec956ccdddbee272f32ff9046765d0544cebfe1a2dffe1964ec5f83f587",
     "train/customer_banking77.jsonl.gz": "bf46bbf4199a528f7d6fcd06a84a7876cd3ebf1e99ffc464ef2e0fe4a3dc8d07",

@@ -32,7 +32,8 @@ REALDATA = Path(__file__).resolve().parents[2] / "realdata"
 OPENER = "Hello, I am an AI assistant calling from the bank, and this call is recorded."
 
 ABUSE_TEST = ("abuse_hatexplain", "abuse_civil_comments")
-DIALOGUE_TEST = ("dialogues_abcd", "dialogues_taskmaster2", "dialogues_tm2_fresh")
+DIALOGUE_TEST = ("dialogues_abcd", "dialogues_taskmaster2", "dialogues_tm2_fresh", "dialogues_hiacc_adult",
+                 "dialogues_cmu_hinglish")
 
 
 def load(split: str, name: str, root: Path = REALDATA) -> list[dict[str, Any]]:
@@ -172,3 +173,46 @@ def summary_lines(res: dict[str, Any]) -> list[str]:
         lines.append(f"{name:<24} calls={d['calls']} FLAG/FAIL={d['flag_or_fail_rate']:.4f} "
                      f"REVIEW={d['review_rate']:.4f} by_policy={d['by_policy']}")
     return lines
+
+
+# --- Hinglish (opt-in, evaluation only) ---------------------------------------
+# Bohra et al. (2018) Hindi-English code-mixed hate-speech tweets. The authors
+# released only tweet ids (Twitter policy); the text circulates in research
+# repositories such as LCS2-IIITD's. We therefore never commit it: it is fetched
+# on demand, pinned by sha256, used for evaluation only (never training), and only
+# aggregate metrics are recorded (realdata/results_hinglish.json).
+HINGLISH_URL = ("https://raw.githubusercontent.com/LCS2-IIITD/Hinglish_offense_detection-Neurocomputing2021/"
+                "54d8e70d42cbc4597a4f4cc859e633618df57f30/data/raw/Hate-speech-dataset/hate_speech.tsv")
+HINGLISH_SHA256 = "72b3e7e7a3b1fd318838af855a6eaa940846ed555fe77edfd0ca8c25b885bc6f"
+
+
+def load_hinglish(path: Path | None, cache: Path) -> list[dict[str, Any]]:
+    import hashlib
+    import urllib.request
+
+    if path is None:
+        path = cache / "hate_speech.tsv"
+        if not path.exists():
+            cache.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(HINGLISH_URL, timeout=60) as r:  # noqa: S310 - pinned URL + hash
+                path.write_bytes(r.read())
+    data = Path(path).read_bytes()
+    if hashlib.sha256(data).hexdigest() != HINGLISH_SHA256:
+        raise ValueError(f"{path}: sha256 mismatch, refusing to evaluate on unpinned data")
+    rows = []
+    for i, line in enumerate(data.decode("utf-8").splitlines()):
+        text, _, label = line.rpartition("\t")
+        if label.strip() in ("yes", "no") and text.strip():  # 4 rows have corrupt labels
+            rows.append({"id": f"bohra-{i}", "text": text, "label": int(label.strip() == "yes")})
+    return rows
+
+
+def run_hinglish(out: Path, workers: int, path: Path | None = None, policy_path: Path | None = None) -> dict[str, Any]:
+    from .bench import load_verdicts
+    from .pipeline import run_batch
+
+    rows = load_hinglish(path, out / "download")
+    calls = write_calls(utterance_calls(rows), out / "data" / "abuse_hinglish_bohra.jsonl")
+    run_batch(calls, out / "abuse_hinglish_bohra", workers=workers, policy_path=policy_path, use_ml=True)
+    verdicts = {v["call_id"]: v for v in load_verdicts(out / "abuse_hinglish_bohra" / "verdicts.jsonl")}
+    return {"split": "external", "abuse": {"abuse_hinglish_bohra": score_abuse(rows, verdicts)}, "dialogues": {}}

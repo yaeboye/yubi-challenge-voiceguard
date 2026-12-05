@@ -55,6 +55,10 @@ SOURCES = {
                                    "fb9735f89e7ebc7c877f976da4c30391af6a6277991b597c0755564657ff8f47", "CC-BY-4.0"),
     "tm2_sports.json": (f"{GH}/google-research-datasets/Taskmaster/master/TM-2-2020/data/sports.json",
                         "8191531bfa5a8426b1508c396ab9886a19c7c620b443c436ec10d8d4708d0eac", "CC-BY-4.0"),
+    "hiacc_manifest.csv": (f"{HF}/Trelis/hiacc-adult-test-eval/resolve/45782b4752f1e353173cd0b940332a984fc0a249/manifest.csv",
+                           "35980c47995eb6fc1be10dac318c480af0168b87159a9ed12122bd705409f6b1", "CC-BY-4.0"),
+    "cmu_hinglish_test.parquet": (f"{HF}/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/test-00000-of-00001.parquet",
+                                  "75aac173d55983b24852fc30f097a60e11e9055cfef485b719e80f77d1c7767e", "CC-BY-SA-3.0"),
 }
 
 
@@ -164,6 +168,21 @@ def main(raw: Path) -> None:
     _write("val/abuse_civil_comments.jsonl.gz",
            [{"id": f"civil-val-{i}", "text": r.text, "label": int(r.toxicity >= 0.5), "toxicity": round(float(r.toxicity), 4)}
             for i, r in pd.concat([pos, neg]).sort_index().iterrows()])
+
+    # Hinglish (Hindi-English code-mixed), added last and scored first with the final
+    # system: real spoken transcripts (HiACC adult test split, Latin + Devanagari) and
+    # human Hinglish conversations (CMU Hinglish DoG test split). Both are clean.
+    hi = pd.read_csv(raw / "hiacc_manifest.csv")
+    _write("test2/dialogues_hiacc_adult.jsonl.gz",
+           [{"id": f"hiacc-{r.id}", "flow": "hiacc", "turns": _dialogue([("agent", str(r.transcription))])}
+            for r in hi.sort_values("id").itertuples()])
+    cm = pd.read_parquet(raw / "cmu_hinglish_test.parquet")
+    rows = []
+    for date, g in cm.sort_values("utcTimestamp").groupby("date", sort=True):
+        sp = {"user2": "agent", "user1": "customer"}
+        rows.append({"id": f"cmu-hinglish-{date}", "flow": "cmu_dog",
+                     "turns": _dialogue([(sp.get(u, "customer"), t["hi_en"]) for u, t in zip(g.uid, g.translation)])})
+    _write("test2/dialogues_cmu_hinglish.jsonl.gz", rows)
 
     manifest = {"sources": {k: {"url": u, "sha256": s, "license": lic} for k, (u, s, lic) in SOURCES.items()},
                 "files": {p.relative_to(ROOT).as_posix(): _sha(p) for p in sorted(ROOT.rglob("*.jsonl.gz"))}}

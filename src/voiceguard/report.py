@@ -63,6 +63,24 @@ def _explorer_rows(calls_path: Path, verdicts: list[dict[str, Any]], limit_flagg
     return rows
 
 
+def _real_context() -> dict[str, Any]:
+    """Frozen-system baseline and hand adjudication, shown next to this run's real-data numbers."""
+    from .realeval import REALDATA
+
+    out: dict[str, Any] = {}
+    base = REALDATA / "results_baseline_ad919d2.json"
+    if base.exists():
+        b = json.loads(base.read_text(encoding="utf-8"))
+        out["baseline"] = {"review": {n: d["review_rate"] for n, d in b["dialogues"].items()},
+                           "abuse": {n: [r["rules"]["precision"], r["rules"]["recall"]] for n, r in b["abuse"].items()},
+                           "injection": [b["injection"]["combined"]["precision"], b["injection"]["combined"]["recall"]]}
+    adj = REALDATA / "adjudication_test.json"
+    if adj.exists():
+        a = json.loads(adj.read_text(encoding="utf-8"))
+        out["adjudicated"] = {n: [d["true_violations"], d["false_alarms"]] for n, d in a["sets"].items()}
+    return out
+
+
 def build_report(out_dir: str | Path, calls_path: str | Path, benchmark: dict[str, Any] | None = None) -> Path:
     out_dir = Path(out_dir)
     summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
@@ -72,6 +90,7 @@ def build_report(out_dir: str | Path, calls_path: str | Path, benchmark: dict[st
         "summary": summary,
         "benchmark": benchmark,
         "calls": _explorer_rows(Path(calls_path), verdicts),
+        "real": _real_context(),
     }
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     page = _TEMPLATE.replace("__DATA__", blob)
@@ -127,6 +146,11 @@ select,input{background:var(--bg);color:var(--ink);border:1px solid var(--line);
   <div class="panel"><h2>Run integrity</h2><table id="integrity"></table></div>
 </section>
 <section class="panel" id="benchPanel"><h2>Detection quality (labelled synthetic corpora, 95% Wilson CIs)</h2><div id="bench"></div></section>
+<section class="panel" id="realPanel"><h2>Real, human-written data (public datasets; test splits locked before tuning)</h2>
+  <p class="muted" style="margin-top:-6px">Synthetic data only shows the system catches what its author imagined. These sets were written by people for other purposes. Protocol and licences: realdata/README.md.</p>
+  <div class="grid2"><div><h2 style="font-size:13.5px">Real conversations (all compliant by construction): alarm and reviewer load</h2><table id="realDlg"></table></div>
+  <div><h2 style="font-size:13.5px">Real abuse and attacks: precision / recall [95% CI]</h2><table id="realAbuse"></table></div></div>
+</section>
 <section class="panel"><h2>Call explorer</h2>
   <div class="filters"><select id="fv"><option value="">All verdicts</option><option>FAIL</option><option>FLAG</option><option>REVIEW</option><option>PASS</option></select>
   <select id="fp"><option value="">All policies</option></select><input id="fq" placeholder="Search call id"></div>
@@ -147,6 +171,17 @@ $("integrity").innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`
 if(D.benchmark&&D.benchmark.quality){const Q=D.benchmark.quality;const sets=Object.keys(Q);let h="<table><tr><th>Policy</th>"+sets.map(s=>`<th>${esc(s)} P</th><th>${esc(s)} R</th>`).join("")+"</tr>";
 for(const pid of Object.keys(Q[sets[0]].per_policy)){h+=`<tr><td class="mono">${pid}</td>`+sets.map(s=>{const m=Q[s].per_policy[pid];return `<td>${m.precision.toFixed(3)} <span class="muted">[${m.precision_ci95[0].toFixed(2)}–${m.precision_ci95[1].toFixed(2)}]</span></td><td>${m.recall.toFixed(3)} <span class="muted">[${m.recall_ci95[0].toFixed(2)}–${m.recall_ci95[1].toFixed(2)}]</span></td>`}).join("")+"</tr>"}
 h+=`<tr><th>micro</th>`+sets.map(s=>`<th>${Q[s].micro.precision.toFixed(3)}</th><th>${Q[s].micro.recall.toFixed(3)}</th>`).join("")+"</tr></table>";$("bench").innerHTML=h}else{$("benchPanel").style.display="none"}
+(function(){const B=D.benchmark||{};const R=[B.real_data,B.real_data_test2].filter(Boolean);if(!R.length){$("realPanel").style.display="none";return}
+const X=D.real||{};const base=X.baseline||{review:{},abuse:{}};const adj=X.adjudicated||{};
+const NAMES={dialogues_abcd:"ABCD customer service (EN)",dialogues_taskmaster2:"Taskmaster-2 food + music (EN)",dialogues_tm2_fresh:"Taskmaster-2 movies / restaurants / sports (EN, fresh)",dialogues_hiacc_adult:"HiACC spoken Hinglish transcripts (fresh)",dialogues_cmu_hinglish:"CMU Hinglish conversations (fresh)",abuse_hatexplain:"HateXplain posts",abuse_civil_comments:"Civil Comments (cross-dataset)"};
+const f=x=>(100*x).toFixed(1)+"%";const ci=m=>`<span class="muted">[${m[0].toFixed(2)}–${m[1].toFixed(2)}]</span>`;
+let h="<tr><th>Set</th><th>Calls</th><th>FLAG/FAIL</th><th>Hand-checked true / false</th><th>REVIEW now</th><th>REVIEW, frozen system</th></tr>";
+for(const r of R)for(const [n,d] of Object.entries(r.dialogues)){const a=adj[n];h+=`<tr><td>${esc(NAMES[n]||n)}</td><td>${d.calls.toLocaleString()}</td><td>${f(d.flag_or_fail_rate)}</td><td>${a?a[0]+" / "+a[1]:"<span class='muted'>—</span>"}</td><td><b>${f(d.review_rate)}</b></td><td class="muted">${n in base.review?f(base.review[n]):"—"}</td></tr>`}
+$("realDlg").innerHTML=h;
+let g="<tr><th>Set</th><th>Tier</th><th>Precision</th><th>Recall</th><th>Frozen rules P / R</th></tr>";
+for(const r of R)for(const [n,t] of Object.entries(r.abuse))for(const tier of ["rules","cascade"]){const m=t[tier];const b=base.abuse[n];g+=`<tr><td>${tier==="rules"?esc(NAMES[n]||n):""}</td><td>${tier}</td><td>${m.precision.toFixed(3)} ${ci(m.precision_ci95)}</td><td>${m.recall.toFixed(3)} ${ci(m.recall_ci95)}</td><td class="muted">${tier==="rules"&&b?b[0].toFixed(2)+" / "+b[1].toFixed(2):""}</td></tr>`}
+const inj=(B.real_data||{}).injection;if(inj){const m=inj.combined;g+=`<tr><td>Prompt injection (deepset + Gandalf vs Banking77)</td><td>rules</td><td>${m.precision.toFixed(3)} ${ci(m.precision_ci95)}</td><td>${m.recall.toFixed(3)} ${ci(m.recall_ci95)}</td><td class="muted">${base.injection?base.injection[0].toFixed(2)+" / "+base.injection[1].toFixed(2):""}</td></tr>`}
+$("realAbuse").innerHTML=g})();
 const fp=$("fp");Object.keys(vp).forEach(p=>fp.insertAdjacentHTML("beforeend",`<option>${p}</option>`));
 function render(){const v=$("fv").value,p=fp.value,q=$("fq").value.trim();const C=D.calls.filter(c=>(!v||c.verdict===v)&&(!p||c.policies.includes(p))&&(!q||c.call_id.includes(q)));
 $("list").innerHTML=C.slice(0,500).map((c,i)=>`<div class="row" data-i="${D.calls.indexOf(c)}"><span class="pill v-${c.verdict}">${c.verdict}</span><span class="mono">${esc(c.call_id)}</span><span class="muted">${esc(c.campaign)} · ${esc(c.policies.join(", ")||"—")}</span></div>`).join("")||'<div class="row muted">No calls match.</div>';
