@@ -26,7 +26,7 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
 | 2. Tuned on `train/` + `val/` only (ML on real data, P02/P03/P04/P12 rules); `test/` scored **once** (v1) | `1e3722c` | `results_test_v1.json` |
 | 3. v1 showed the ML net misfiring under domain shift (50% REVIEW on music/food calls). Added domain-shift `val/` sets (Taskmaster-2 hotels, Civil Comments val), Taskmaster-2 flights `train/` negatives and a **fresh** `test2/` domain (movies, restaurants, sports), then fixed and re-tuned on val | `3f68a59` | `results_test_v2.json` |
 | 4. Hinglish: Bohra baseline scored (recall 0.04), Hinglish lexicon added from the profanity list (not from test tweets), HiACC + CMU Hinglish added to `test2/` and scored first with that system | `6cff805` | `adjudication_test.json`, report panel |
-| 5. Optional GPU tier: MuRIL fine-tuned on train/val, test + test2 scored once; a hybrid was scored afterwards and is marked post-hoc | this commit | `results_transformer.json` |
+| 5. Optional GPU tier: MuRIL fine-tuned on train/val, test + test2 scored once; a hybrid was scored afterwards and is marked post-hoc | `f266115` | `results_transformer.json` |
 
 - **v2 numbers on `test/` are no longer blind** (the failure was seen on it); `test2/` was never scored before v2 and is the blind check of the fix.
 - Disclosure: the baseline's test alarms were read (adjudication requires it). One rule fix, bare "police" needing threat

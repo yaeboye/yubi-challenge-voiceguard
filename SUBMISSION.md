@@ -2,7 +2,7 @@
 **Candidate Name:** Satvik Jindal
 **Institution & Roll Identifier:** Vellore Institute of Technology, Chennai | 23BPS1123
 **GitHub Repository Link:** https://github.com/yaeboye/yubi-challenge-voiceguard
-**Target Commit Hash:** 996454c9119cf9f0f2f2fa336d3e93173777491e (the final commit only records this hash)
+**Target Commit Hash:** f2661151ed3ae82ab3922c5ef2964aff60169d55 (the final commit only records hashes)
 
 ## 1. Problem Definition
 At 100k calls/day humans can only sample. The auditor must catch paraphrased, obfuscated, ASR-garbled violations, including cross-call ones (frequency, DNC). It must not drown reviewers in false alarms and must never silently pass a call it could not check.
