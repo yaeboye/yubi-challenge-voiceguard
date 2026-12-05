@@ -1,0 +1,9 @@
+# Optional GPU experiment only (not used by the Docker image or `make run`).
+# Install: pip install -r experiments/transformer/requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu124
+# Exact environment used for realdata/results_transformer.json (Windows, Python 3.13, RTX 3050 6GB).
+torch==2.6.0+cu124
+transformers==4.48.3
+tokenizers==0.21.0
+safetensors==0.5.2
+numpy==2.5.5
+huggingface_hub==0.36.2

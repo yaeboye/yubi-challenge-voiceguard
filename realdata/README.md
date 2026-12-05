@@ -13,6 +13,10 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
 | Banking77 (Casanueva et al., 2020) | 13k real banking customer queries | benign customer turns for the injection detector: train / **test** | CC-BY-4.0 |
 | deepset/prompt-injections | 662 labelled prompts (injection vs benign) | injection detector: train / **test** | Apache-2.0 |
 | Lakera Gandalf ignore-instructions | 777 real attack prompts from the Gandalf game | injection detector: **test only** | MIT |
+| HiACC (Singh, Zenodo 15551669; via Trelis/hiacc-adult-test-eval) | 664 real spoken Hinglish transcripts (Latin + Devanagari) | false alarms on Hinglish speech: **test2** | CC-BY-4.0 |
+| CMU Hinglish DoG (festvox) | 27 human Hinglish conversations (test split) | false alarms on Hinglish chat: **test2** | CC-BY-SA-3.0 (derived file shared alike) |
+| Bohra et al. 2018 Hinglish hate speech | 4,574 labelled code-mixed tweets | P03 abuse, **opt-in `make hinglish`, never committed**: the authors released only tweet IDs, so the text is fetched pinned by sha256 from a research mirror and evaluated only | research use |
+| Hinglish Profanity List (Mathur et al., ALW2 @ EMNLP 2018) | 209 Hinglish abusive words with severity | curated (severity ≥ 7, everyday words removed) into the P03 lexicon | published by the authors |
 
 ## Protocol (what was seen when)
 
@@ -21,6 +25,8 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
 | 1. Test splits built and scored **once with the code-freeze system**, before any tuning | `05b157b` | `results_baseline_ad919d2.json` |
 | 2. Tuned on `train/` + `val/` only (ML on real data, P02/P03/P04/P12 rules); `test/` scored **once** (v1) | `1e3722c` | `results_test_v1.json` |
 | 3. v1 showed the ML net misfiring under domain shift (50% REVIEW on music/food calls). Added domain-shift `val/` sets (Taskmaster-2 hotels, Civil Comments val), Taskmaster-2 flights `train/` negatives and a **fresh** `test2/` domain (movies, restaurants, sports), then fixed and re-tuned on val | `3f68a59` | `results_test_v2.json` |
+| 4. Hinglish: Bohra baseline scored (recall 0.04), Hinglish lexicon added from the profanity list (not from test tweets), HiACC + CMU Hinglish added to `test2/` and scored first with that system | `6cff805` | `adjudication_test.json`, report panel |
+| 5. Optional GPU tier: MuRIL fine-tuned on train/val, test + test2 scored once; a hybrid was scored afterwards and is marked post-hoc | this commit | `results_transformer.json` |
 
 - **v2 numbers on `test/` are no longer blind** (the failure was seen on it); `test2/` was never scored before v2 and is the blind check of the fix.
 - Disclosure: the baseline's test alarms were read (adjudication requires it). One rule fix, bare "police" needing threat
@@ -36,4 +42,5 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
   individual claims (real abuse, real attacks, real conversations), not the full policy pack.
 - HateXplain/Civil Comments are social-media text about third parties and groups, while P03
   targets an agent abusing the customer. Recall on them is a stress test, not the target metric.
-- All texts are English; no Hinglish source with a redistributable licence was found.
+- Rejected Hinglish sources: HEOT (authors forbid redistribution), IITG-HingCoS (not public), ViH-Varnamala (8.9 GB audio, gated).
+- Known blind-set false alarm left unfixed: the Hinglish slur "randi" matched the film character *Randi* (test2).

@@ -16,6 +16,7 @@ Results: `out/benchmark.json`, `out/holdout/report.html` (interactive dashboard)
 | `make run` | build the image, then generate → audit → benchmark → report (exits non-zero if any invariant fails) |
 | `make test` | 135 automated tests in the container: unit, property-based (Hypothesis), invariant, concurrency, API |
 | `make serve` | real-time HTTP API on `:8080` (OpenAPI at `/docs`) |
+| `make hinglish` | opt-in: Hindi-English hate-speech tweets (downloaded pinned by sha256, evaluated only, never committed) |
 | `python -m voiceguard audit calls.jsonl --out out/run [--ml] [--judge anthropic\|openai\|mock]` | audit your own data |
 
 ---
@@ -107,8 +108,8 @@ Labelled synthetic corpora (5,000 calls each, about 50% containing at least one 
 
 ### Real, human-written data (`realdata/`, also run by `make run`)
 
-Synthetic data can only show the system catches what its author imagined. Seven public datasets
-(about 200 MB of text, no audio) test it on language nobody wrote for it. They are split into train / val / test,
+Synthetic data can only show the system catches what its author imagined. Nine public datasets
+(about 200 MB of text, no audio), including real spoken and conversational **Hinglish**, test it on language nobody wrote for it. They are split into train / val / test,
 the test splits were committed and scored with the frozen system **before** any tuning, and tuning used
 train/val only. Full protocol, licences and what was seen when: [`realdata/README.md`](realdata/README.md).
 
@@ -121,6 +122,9 @@ train/val only. Full protocol, licences and what was seen when: [`realdata/READM
 | HateXplain: 1,924 human-labelled posts | abuse (P03) precision / recall | 0.73 / 0.24 | **0.81 / 0.66** |
 | Civil Comments: 5,000 (cross-dataset) | abuse (P03) precision / recall | 0.71 / 0.08 | 0.79 / 0.09 |
 | deepset + Gandalf attacks vs Banking77 queries | injection-attempt precision / recall | 1.00 / 0.38 | unchanged |
+| **HiACC: 664 real spoken Hinglish transcripts (fresh)** | false FLAG/FAIL · REVIEW | n/a | **0% · 2.3%** |
+| CMU Hinglish conversations: 27 long chats (fresh) | calls sent to REVIEW | n/a | 85% (see below) |
+| Bohra et al. Hinglish hate tweets (opt-in `make hinglish`) | abuse precision / recall | 0.64 / 0.04 | 0.60 / 0.07 |
 
 What real data changed:
 - **The original ML net was unusable on real calls.** Trained on synthetic text only, it sent 44% of real, compliant calls to REVIEW.
@@ -130,8 +134,18 @@ What real data changed:
   and a fresh domain held out for exactly this check confirms it (3.5%).
 - **Rules found real gaps:** PIN asks phrased as questions ("can I have your security pin"), slurs that annotators marked as
   abusive, and "police" as a band name or "refund police". All were fixed from train/val examples only.
-- **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09) and injection attacks that don't use
-  stock phrases (recall 0.38). The LLM tier is meant for these.
+- **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09), injection attacks that don't use
+  stock phrases (recall 0.38), and **conversational romanized Hinglish**, where the ML net sends most long chats to
+  REVIEW because it has never seen Hinglish negatives. The LLM tier is meant for these.
+
+### Optional GPU tier: fine-tuned MuRIL ([`experiments/transformer/`](experiments/transformer/README.md))
+
+Does a 237M-parameter multilingual transformer beat the 12-second counter model? Fine-tuned on the same splits on an
+RTX 3050 (19 min) and scored once on the same locked tests: abuse recall **0.67 → 0.79** (HateXplain), **0.09 → 0.22**
+(Civil Comments), **0.07 → 0.16** (Hinglish hate), and ABCD reviewer load 1.8% → 0.8%. But its heads with only
+synthetic positives fire on unfamiliar text (31% of clean synthetic calls). It is not in `make run` (3.5 GB, GPU,
+3-minute budget); it is a drop-in scorer (`ml_transformer.py`) and the documented upgrade path once real labelled
+call data exists.
 
 ## 5. Input format
 
@@ -169,6 +183,7 @@ The streaming path uses SQLite (WAL) with an `IMMEDIATE` transaction per call:
 ```
 config/policy.toml        policy pack: catalogue, params, phrase sets (versioned by hash)
 realdata/                 real public datasets: train / val / test / test2 splits, results, adjudication
+experiments/transformer/  optional GPU tier: MuRIL fine-tuning + evaluation against the same locked splits
 scripts/build_realdata.py rebuilds realdata/ from the original downloads (sha256-verified)
 src/voiceguard/
   normalize.py            canonical / squeezed / de-obfuscated views + offset map
@@ -180,6 +195,7 @@ src/voiceguard/
   pipeline.py             ingest -> partition -> parallel audit -> merge (batch)
   streaming.py, api.py    idempotent online path + FastAPI
   textclf.py, ml.py       dependency-free TF-IDF + Complement NB recall net
+  ml_transformer.py       optional drop-in transformer scorer (GPU; not used by default)
   judge.py                LLM adjudication (Anthropic / OpenAI-compatible / mock)
   datagen.py, bench.py    labelled corpus generator (dev/holdout/blind splits), metrics with Wilson CIs
   realeval.py             evaluation on real data (abuse, injection, dialogue false alarms)
