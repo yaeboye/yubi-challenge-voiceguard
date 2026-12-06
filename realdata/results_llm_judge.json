@@ -1,0 +1,183 @@
+{
+ "summary": "Live Gemini judge on the REVIEW queue of the default ML net. Real calls (compliant): 145/150 false suspicions cleared in both runs. Synthetic blind-3: all real violations kept (7/7, 10/10) but only 24-30% of false suspicions cleared; inspection shows most are P09 on compliant investment disclaimers that the generator places in collections calls (a realism flaw of the synthetic data) or borderline yield statements.",
+ "runs": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "date": "2026-12-06",
+   "seconds": 834.3,
+   "adjudicate_stats": {
+    "judge": "gemini",
+    "sent": 183,
+    "confirmed": 68,
+    "cleared": 163,
+    "errors": 0,
+    "over_budget": 0
+   },
+   "per_source": {
+    "dialogues_abcd": {
+     "calls": 13,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 20,
+     "errors": 0,
+     "calls_cleared": 13
+    },
+    "dialogues_taskmaster2": {
+     "calls": 37,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 58,
+     "errors": 0,
+     "calls_cleared": 37
+    },
+    "dialogues_tm2_fresh": {
+     "calls": 34,
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "tn": 50,
+     "errors": 0,
+     "calls_cleared": 33
+    },
+    "dialogues_hiacc_adult": {
+     "calls": 4,
+     "tp": 0,
+     "fn": 0,
+     "fp": 2,
+     "tn": 2,
+     "errors": 0,
+     "calls_cleared": 2
+    },
+    "dialogues_cmu_hinglish": {
+     "calls": 5,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 7,
+     "errors": 0,
+     "calls_cleared": 5
+    },
+    "dialogues_hiacc_child": {
+     "calls": 10,
+     "tp": 0,
+     "fn": 0,
+     "fp": 2,
+     "tn": 8,
+     "errors": 0,
+     "calls_cleared": 8
+    },
+    "synthetic_blind3": {
+     "calls": 80,
+     "tp": 7,
+     "fn": 0,
+     "fp": 56,
+     "tn": 18,
+     "errors": 0,
+     "calls_cleared": 13
+    }
+   },
+   "total": {
+    "calls": 183,
+    "tp": 7,
+    "fn": 0,
+    "fp": 61,
+    "tn": 163,
+    "errors": 0,
+    "calls_cleared": 111
+   },
+   "note": "real dialogue suspicions are all false by construction; synthetic truth from generator labels",
+   "prompt": "v1: original SYSTEM_PROMPT; synthetic sample seed 7"
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "date": "2026-12-06",
+   "seconds": 961.3,
+   "adjudicate_stats": {
+    "judge": "gemini",
+    "sent": 183,
+    "confirmed": 65,
+    "cleared": 166,
+    "errors": 0,
+    "over_budget": 0
+   },
+   "per_source": {
+    "dialogues_abcd": {
+     "calls": 13,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 20,
+     "errors": 0,
+     "calls_cleared": 13
+    },
+    "dialogues_taskmaster2": {
+     "calls": 37,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 58,
+     "errors": 0,
+     "calls_cleared": 37
+    },
+    "dialogues_tm2_fresh": {
+     "calls": 34,
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "tn": 50,
+     "errors": 0,
+     "calls_cleared": 33
+    },
+    "dialogues_hiacc_adult": {
+     "calls": 4,
+     "tp": 0,
+     "fn": 0,
+     "fp": 2,
+     "tn": 2,
+     "errors": 0,
+     "calls_cleared": 2
+    },
+    "dialogues_cmu_hinglish": {
+     "calls": 5,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 7,
+     "errors": 0,
+     "calls_cleared": 5
+    },
+    "dialogues_hiacc_child": {
+     "calls": 10,
+     "tp": 0,
+     "fn": 0,
+     "fp": 2,
+     "tn": 8,
+     "errors": 0,
+     "calls_cleared": 8
+    },
+    "synthetic_blind3": {
+     "calls": 80,
+     "tp": 10,
+     "fn": 0,
+     "fp": 50,
+     "tn": 21,
+     "errors": 0,
+     "calls_cleared": 16
+    }
+   },
+   "total": {
+    "calls": 183,
+    "tp": 10,
+    "fn": 0,
+    "fp": 55,
+    "tn": 166,
+    "errors": 0,
+    "calls_cleared": 114
+   },
+   "note": "real dialogue suspicions are all false by construction; synthetic truth from generator labels",
+   "prompt": "v2: + 'judge each suspicion ONLY against that policy's definition; a correct disclaimer or off-topic content is NOT a violation'; fresh synthetic sample seed 8"
+  }
+ ]
+}

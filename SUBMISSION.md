@@ -13,11 +13,11 @@ At 100k calls/day humans can only sample. The auditor must catch paraphrased, ob
 3. Reviewers work from `report.html`. Re-deliveries are idempotent.
 
 **Trade-offs:**
-- **Cascade.** Rules (explainable, ~1 ms) first; ML only routes to REVIEW; the LLM judge sees only that queue.
+- **Cascade.** Rules (~1 ms, explainable) first; ML only routes to REVIEW; the LLM judge sees only that queue.
 - **Pure-Python classifier over scikit-learn:** cold build 119 s → 20 s.
 
 ## 3. User Interface
-- HTML dashboard: KPIs, per-policy bars, CIs, integrity, call explorer with highlighted redacted evidence.
+- HTML dashboard: KPIs, per-policy bars, real-data panel, call explorer with highlighted redacted evidence.
 - FastAPI with OpenAPI docs; CLI.
 
 ## 4. System Architecture & Technical Approach
@@ -26,7 +26,7 @@ At 100k calls/day humans can only sample. The auditor must catch paraphrased, ob
 - **Detectors:**
   - 12 stateless detectors plus a per-customer ledger.
   - PII confirmed by Verhoeff/Luhn.
-  - Negation resolved by scope-walking: "we will **never** ask your OTP" passes; unpunctuated "if you dont pay we will send police" fails.
+  - Negation resolved by scope-walking: "we will **never** ask your OTP" passes; "if you dont pay we will send police" fails.
   - Dialogue policies are state machines.
 - **Concurrency:**
   - Batch partitions by `hash(customer_id)` (one writer per ledger) and orders by `(start_ts, call_id)`, making output order-independent.
@@ -43,12 +43,12 @@ At 100k calls/day humans can only sample. The auditor must catch paraphrased, ob
 - no lost updates under contention;
 - the LLM cannot remove rule violations.
 
-**Adversarial tests:** homoglyphs, leetspeak, spacing, Hinglish, 19:00:00 boundary, NRI time zones, Hypothesis fuzzing.
+**Adversarial tests:** homoglyphs, leetspeak, spacing, Hinglish, 19:00:00 boundary, Hypothesis fuzzing.
 
 ## 6. Empirical Benchmarks
 Docker, 8 workers. Brackets are 95% Wilson CIs.
 
-**Synthetic** (5,000 labelled calls each; 35% of violating turns perturbed):
+**Synthetic** (5,000 labelled calls each):
 
 | Corpus | Precision | Recall | Call false alarms |
 |---|---|---|---|
@@ -65,15 +65,16 @@ Docker, 8 workers. Brackets are 95% Wilson CIs.
 | HateXplain abuse precision / recall | 0.73 / 0.24 | 0.81 / 0.66 |
 | **Children's spoken Hinglish (blind): false FLAG-FAIL / REVIEW** | – | **0% / 2.7%** |
 
-- ABCD alarms, hand-adjudicated: 37 true (agents ask for PINs), 3 false.
-- **Optional GPU tier:** fine-tuned MuRIL doubles hard-set abuse recall (Civil 0.09 → 0.18) but over-reviews unfamiliar text; not shipped (GPU, 3.5 GB). `experiments/transformer/`.
+- ABCD alarms, hand-checked: 37 true (agents ask for PINs), 3 false.
+- **Optional GPU tier:** fine-tuned MuRIL doubles hard-set abuse recall (Civil 0.09 → 0.18) but over-reviews unfamiliar text; not shipped (GPU, 3.5 GB).
+- **Live LLM judge (Gemini):** cleared 145/150 false ML alarms on real calls and kept every real violation (17/17).
 - **Throughput:** 6,250 calls/s; p99 1.8 ms; 100k calls in 16 s.
 - **Honesty:** Blind-1/2 were spent on development; Blind-3 is reported. Real-data fixes were checked on never-scored sets.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Weakness:** novel paraphrases (blind P02/P03 recall 0.56/0.60), abuse without insult words, injection attacks (recall 0.38), long Hinglish chats (18% REVIEW). Next: real labelled calls, LLM sampling of PASS calls.
 - **At 10× (1M calls/day):**
-  - Bottlenecks: single-node ingest/merge holding a day in memory; the streaming store's process lock; LLM cost of the REVIEW queue.
+  - Bottlenecks: single-node ingest/merge holding a day in memory; the streaming store's process lock; LLM cost.
   - Remediation: Kafka keyed by `customer_id`, stateless workers on Postgres row-locked ledgers, streaming merge to object storage.
 
 ## 8. AI Assistance Audit Log
@@ -82,5 +83,5 @@ Docker, 8 workers. Brackets are 95% Wilson CIs.
 **Flaws caught:**
 1. **Lexicon collision.** Letter-run squeezing turned the Hinglish entry "arre" into "are", flagging "there are many cheats online" as abuse. Caught by holdout precision; regression test added.
 2. **Wrong concurrency assumption.** A test assumed exact frequency flags under shuffled concurrent delivery; the gap was staleness, not lost updates. Added `reconcile()`.
-3. **Degenerate transformer head.** It read MuRIL's near-constant `[CLS]` vector (cosine 0.9998 between unrelated sentences), so training "converged" to constant outputs. Separation checks caught it; mean pooling fixed it.
+3. **Degenerate transformer head.** It read MuRIL's near-constant `[CLS]` vector, so training "converged" to constant outputs. Separation checks caught it; mean pooling fixed it.
 4. **Domain confound in its ML design.** All real abuse examples were social-media posts, so the abuse head learned "social-media style = abusive" (50% REVIEW on music/food calls). Per-domain heads fixed it.

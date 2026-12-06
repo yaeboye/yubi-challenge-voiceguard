@@ -142,6 +142,14 @@ What real data changed:
 - **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09) and injection attacks that don't use
   stock phrases (recall 0.38). The LLM tier is meant for these.
 
+### Tier 3 live: Gemini as the LLM judge ([`experiments/llm_judge/`](experiments/llm_judge/README.md))
+
+The REVIEW queue of the default ML net was sent to `gemini-3.1-flash-lite` (183 calls, 0 errors). On **real** compliant
+calls it cleared **145 / 150** false ML suspicions, and it kept **every real violation** in the synthetic sample (17 / 17
+over two runs). On synthetic calls it disagreed with the generator labels on most false suspicions; its rationales show
+these are mainly compliant investment disclaimers the generator places inside collections calls, a realism flaw of the
+synthetic data.
+
 ### Optional GPU tier: fine-tuned MuRIL ([`experiments/transformer/`](experiments/transformer/README.md))
 
 Does a 237M-parameter multilingual transformer beat the 12-second counter model? Fine-tuned on the same splits on an
@@ -181,7 +189,7 @@ The streaming path uses SQLite (WAL) with an `IMMEDIATE` transaction per call:
 - **Idempotent by `call_id` + content hash.** A re-delivered call returns the stored verdict.
 - **Late-arrival corrections.** `/v1/reconcile` returns the frequency/DNC verdicts made stale by a call that arrived out of event-time order.
 
-**LLM judge** (optional): set `ANTHROPIC_API_KEY` (model from `VOICEGUARD_JUDGE_MODEL`), or `VOICEGUARD_JUDGE_BASE_URL` for any OpenAI-compatible server such as on-prem vLLM or Ollama. Then pass `--judge anthropic|openai`. Transcripts are redacted before they leave the process.
+**LLM judge** (optional): set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `VOICEGUARD_JUDGE_BASE_URL` for any OpenAI-compatible server such as on-prem vLLM or Ollama (model from `VOICEGUARD_JUDGE_MODEL`). Then pass `--judge anthropic|gemini|openai`. Transcripts are redacted before they leave the process; rate limits are respected and failed requests leave the call in REVIEW.
 
 ## 7. Repository layout
 
@@ -189,6 +197,7 @@ The streaming path uses SQLite (WAL) with an `IMMEDIATE` transaction per call:
 config/policy.toml        policy pack: catalogue, params, phrase sets (versioned by hash)
 realdata/                 real public datasets: train / val / test / test2 splits, results, adjudication
 experiments/transformer/  optional GPU tier: MuRIL fine-tuning + evaluation against the same locked splits
+experiments/llm_judge/    live LLM judge (Gemini) on the REVIEW queue
 scripts/build_realdata.py rebuilds realdata/ from the original downloads (sha256-verified)
 src/voiceguard/
   normalize.py            canonical / squeezed / de-obfuscated views + offset map

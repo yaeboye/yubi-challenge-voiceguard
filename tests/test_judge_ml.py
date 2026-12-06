@@ -99,3 +99,34 @@ def test_judge_can_only_confirm_what_was_asked():
     assert out == [{"policy": "P02", "turn": 3, "rationale": "asks OTP"}]
     with pytest.raises(ValueError):
         parse_decision("I think it is fine", sus)
+
+
+def test_chat_completions_url_handles_versioned_bases():
+    from voiceguard.judge import chat_completions_url
+
+    assert chat_completions_url("http://localhost:8000") == "http://localhost:8000/v1/chat/completions"
+    assert chat_completions_url("https://api.example.com/v1/") == "https://api.example.com/v1/chat/completions"
+    assert (chat_completions_url("https://generativelanguage.googleapis.com/v1beta/openai")
+            == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+
+
+def test_gemini_judge_request_and_rate_limit_retry(monkeypatch, pack):
+    import io
+    import urllib.error
+
+    from voiceguard import judge as J
+
+    sent = []
+
+    def fake_post(url, headers, body, timeout):
+        sent.append((url, headers["authorization"], body["model"]))
+        if len(sent) == 1:
+            raise urllib.error.HTTPError(url, 429, "rate limited", {}, io.BytesIO(b""))
+        return {"choices": [{"message": {"content": '```json\n{"confirmed": [{"policy": "P02", "turn": 3, "rationale": "asks OTP"}]}\n```'}}]}
+
+    monkeypatch.setattr(J, "_post", fake_post)
+    monkeypatch.setattr(J.time, "sleep", lambda s: None)
+    g = J.GeminiJudge(api_key="k", min_interval=0.0)
+    d = g.decide("prompt", [{"policy": "P02", "turn": 3, "score": 2.0}])
+    assert [c["policy"] for c in d.confirmed] == ["P02"]
+    assert len(sent) == 2 and sent[0][0].endswith("/v1beta/openai/chat/completions") and sent[0][1] == "Bearer k"

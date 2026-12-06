@@ -2,7 +2,7 @@
 
   python -m voiceguard demo                  # end-to-end: generate, audit, benchmark, report
   python -m voiceguard generate --n 10000 --split holdout --out data/
-  python -m voiceguard audit data/calls.jsonl --out out/run [--ml] [--judge mock|anthropic|openai]
+  python -m voiceguard audit data/calls.jsonl --out out/run [--ml] [--judge mock|anthropic|openai|gemini]
   python -m voiceguard evaluate out/run/verdicts.jsonl data/labels.json
   python -m voiceguard serve --port 8080
 """
@@ -257,7 +257,7 @@ def main(argv: list[str] | None = None) -> None:
     au.add_argument("--out", default="out/run")
     au.add_argument("--workers", type=int, default=None)
     au.add_argument("--ml", action="store_true", help="enable the ML recall net")
-    au.add_argument("--judge", choices=["none", "mock", "anthropic", "openai"], default="none")
+    au.add_argument("--judge", choices=["none", "mock", "anthropic", "openai", "gemini"], default="none")
     au.set_defaults(fn=cmd_audit)
 
     ev = sub.add_parser("evaluate", help="score verdicts against labels")

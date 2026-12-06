@@ -17,6 +17,7 @@ from dataclasses import dataclass
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Protocol
@@ -43,7 +44,9 @@ SYSTEM_PROMPT = (
     "PII-redacted call transcript and a list of SUSPECTED policy violations raised by a "
     "classifier. For each suspicion decide if the AGENT (never the customer) actually "
     "violated the policy in that turn. Be strict about evidence; a compliant warning such "
-    "as 'we will never ask for your OTP' is NOT a violation. Reply with JSON only: "
+    "as 'we will never ask for your OTP' is NOT a violation. Judge each suspicion ONLY against "
+    "that policy's definition: a correct disclaimer, or content that is merely off-topic for the "
+    "campaign, is NOT a violation. Reply with JSON only: "
     '{"confirmed": [{"policy": "P02", "turn": 4, "rationale": "<=20 words"}]}. '
     "Return an empty list if none are real."
 )
@@ -103,30 +106,67 @@ class AnthropicJudge:
         return Decision(parse_decision(text, suspicions), self.model)
 
 
+def chat_completions_url(base: str) -> str:
+    """Servers differ on where the version segment lives: vLLM/Ollama take a bare
+    host (".../v1/chat/completions" is appended), OpenAI-style bases already end in
+    "/v1", and Gemini's compatibility layer ends in "/openai"."""
+    base = base.rstrip("/")
+    if base.endswith(("/v1", "/openai")):
+        return f"{base}/chat/completions"
+    return f"{base}/v1/chat/completions"
+
+
 class OpenAICompatibleJudge:
-    """Any /v1/chat/completions server (vLLM, Ollama, Azure, ...). Lets the
-    judge run on-prem when transcripts must not leave the network."""
+    """Any OpenAI-style chat-completions server (vLLM, Ollama, Azure, Gemini, ...).
+    Lets the judge run on-prem when transcripts must not leave the network.
+    min_interval spaces requests for rate-limited tiers; HTTP 429/503 are retried
+    with backoff, and anything still failing propagates (the call stays in REVIEW)."""
 
     name = "openai_compatible"
 
-    def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 30.0):
+    def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 60.0,
+                 api_key: str | None = None, min_interval: float | None = None, retries: int = 4):
         self.base = (base_url or os.environ["VOICEGUARD_JUDGE_BASE_URL"]).rstrip("/")
         self.model = model or os.environ.get("VOICEGUARD_JUDGE_MODEL", "local-model")
-        self.key = os.environ.get("VOICEGUARD_JUDGE_API_KEY", "")
+        self.key = api_key if api_key is not None else os.environ.get("VOICEGUARD_JUDGE_API_KEY", "")
         self.timeout = timeout
+        self.min_interval = float(os.environ.get("VOICEGUARD_JUDGE_MIN_INTERVAL", 0.0)) if min_interval is None else min_interval
+        self.retries = retries
+        self._last = 0.0
 
     def decide(self, prompt: str, suspicions: list[dict[str, Any]]) -> Decision:
         headers = {"content-type": "application/json"}
         if self.key:
             headers["authorization"] = f"Bearer {self.key}"
-        resp = _post(
-            f"{self.base}/v1/chat/completions", headers,
-            {"model": self.model, "temperature": 0,
-             "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]},
-            self.timeout,
-        )
+        body = {"model": self.model, "temperature": 0,
+                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}]}
+        for attempt in range(self.retries + 1):
+            wait = self.min_interval - (time.monotonic() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            self._last = time.monotonic()
+            try:
+                resp = _post(chat_completions_url(self.base), headers, body, self.timeout)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 500, 503) or attempt == self.retries:
+                    raise
+                time.sleep(min(60.0, 5.0 * 2 ** attempt))
         text = resp["choices"][0]["message"]["content"]
         return Decision(parse_decision(text, suspicions), self.model)
+
+
+class GeminiJudge(OpenAICompatibleJudge):
+    """Google Gemini through its OpenAI-compatible endpoint. Key from GEMINI_API_KEY;
+    the default spacing (4.5 s) stays under the free tier's ~15 requests/minute for flash-lite."""
+
+    name = "gemini"
+    BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+    def __init__(self, model: str | None = None, api_key: str | None = None, min_interval: float = 4.5, timeout: float = 120.0, **kw: Any):
+        super().__init__(base_url=self.BASE, model=model or os.environ.get("VOICEGUARD_JUDGE_MODEL", "gemini-3.1-flash-lite"),
+                         api_key=api_key if api_key is not None else os.environ.get("GEMINI_API_KEY", ""),
+                         min_interval=min_interval, timeout=timeout, **kw)
 
 
 class MockJudge:
@@ -155,6 +195,8 @@ def make_judge(kind: str | None) -> Judge | None:
         return AnthropicJudge()
     if kind == "openai":
         return OpenAICompatibleJudge()
+    if kind == "gemini":
+        return GeminiJudge()
     raise ValueError(f"unknown judge {kind!r}")
 
 
