@@ -29,6 +29,7 @@ About 200 MB of raw downloads (all text, no audio) become about 6 MB of gzipped 
 | 4. Hinglish: Bohra baseline scored (recall 0.04), Hinglish lexicon added from the profanity list (not from test tweets), HiACC + CMU Hinglish added to `test2/` and scored first with that system | `6cff805` | `adjudication_test.json`, report panel |
 | 5. Optional GPU tier: MuRIL fine-tuned on train/val, test + test2 scored once; a hybrid was scored afterwards and is marked post-hoc | `f266115` | `results_transformer.json` (that commit) |
 | 6. CMU Hinglish *test* exposed 85% REVIEW, so CMU *train* turns became negatives (P02/P04/P09 heads only) and CMU *val* joined threshold selection; both models retrained. CMU test is no longer blind; **test3** (HiACC children) was never scored before | `8a72e4e` | `results_transformer.json`, benchmark |
+| 7. Live LLM judge (Gemini) on the REVIEW queue; one prompt revision, verified on a fresh synthetic sample | `f7533aa` | `results_llm_judge.json` |
 
 - **v2 numbers on `test/` are no longer blind** (the failure was seen on it); `test2/` was never scored before v2 and is the blind check of the fix.
 - Disclosure: the baseline's test alarms were read (adjudication requires it). One rule fix, bare "police" needing threat
