@@ -160,13 +160,17 @@ def main() -> None:
     train_s = time.time() - t0
 
     # thresholds on realdata/val only
-    grid = [x / 2 for x in range(-4, 21)]
+    # floor at logit 0 (p = 0.5): in the first run heads whose val scores never crossed
+    # anything fell to the grid floor (-2) and then fired on unfamiliar text
+    grid = [x / 2 for x in range(0, 21)]
     abcd = val_call_maxima(load("val", "dialogues_abcd"), dialogue_calls, enc, head, tok, device, a.max_len)
     hotels = val_call_maxima(load("val", "dialogues_tm2_hotels"), dialogue_calls, enc, head, tok, device, a.max_len)
+    hinglish = val_call_maxima(load("val", "dialogues_cmu_hinglish"), dialogue_calls, enc, head, tok, device, a.max_len)
     rate = lambda res, lab, th: sum(1 for _, b in res if b[lab] >= th) / len(res)
     thr, curves = {}, {}
     for lab in ("P02", "P04", "P09"):  # cap reviewer load: <= 0.5% of real calls per label
-        thr[lab] = next(t for t in grid if rate(abcd, lab, t) <= 0.005 and rate(hotels, lab, t) <= 0.005)
+        thr[lab] = next(t for t in grid if rate(abcd, lab, t) <= 0.005 and rate(hotels, lab, t) <= 0.005
+                        and rate(hinglish, lab, t) <= 0.04)  # 27 long Hinglish chats: <= 1 call
     hx_rows = load("val", "abuse_hatexplain")
     hx = val_call_maxima(hx_rows, utterance_calls, enc, head, tok, device, a.max_len)
     best = None
@@ -182,7 +186,8 @@ def main() -> None:
         if best is None or f1 > best[0]:
             best = (f1, t)
     thr["P03"] = best[1]
-    load_rate = {n: sum(1 for _, b in r if any(b[l] >= thr[l] for l in LABELS)) / len(r) for n, r in (("abcd", abcd), ("hotels", hotels))}
+    load_rate = {n: sum(1 for _, b in r if any(b[l] >= thr[l] for l in LABELS)) / len(r)
+                 for n, r in (("abcd", abcd), ("hotels", hotels), ("cmu_hinglish", hinglish))}
     print("thresholds", thr, "val review load", load_rate, "hx-val F1", round(best[0], 4), flush=True)
 
     out = Path(a.out)

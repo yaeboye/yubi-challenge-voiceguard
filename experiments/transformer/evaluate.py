@@ -52,7 +52,7 @@ def evaluate(name, scorer, hinglish):
     eng = AuditEngine(pack, scorer=scorer)
     res = {"abuse": {}, "dialogues": {}}
     t0 = time.time()
-    for split in ("test", "test2"):
+    for split in ("test", "test2", "test3"):
         for n in ABUSE_TEST + DIALOGUE_TEST:
             if not (REALDATA / split / f"{n}.jsonl.gz").exists():
                 continue

@@ -33,7 +33,7 @@ OPENER = "Hello, I am an AI assistant calling from the bank, and this call is re
 
 ABUSE_TEST = ("abuse_hatexplain", "abuse_civil_comments")
 DIALOGUE_TEST = ("dialogues_abcd", "dialogues_taskmaster2", "dialogues_tm2_fresh", "dialogues_hiacc_adult",
-                 "dialogues_cmu_hinglish")
+                 "dialogues_cmu_hinglish", "dialogues_hiacc_child")
 
 
 def load(split: str, name: str, root: Path = REALDATA) -> list[dict[str, Any]]:

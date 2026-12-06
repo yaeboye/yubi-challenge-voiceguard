@@ -132,7 +132,17 @@ def _real(rng: random.Random, n_agent: int = 8000, n_customer: int = 3000) -> tu
     for r in queries[:n_customer]:
         X.append(normalise_turn("agent", r["text"]).lex)
         Y.append([])
-    return X, Y, ["social"] * n_social + ["service"] * (len(X) - n_social)
+    D = ["social"] * n_social + ["service"] * (len(X) - n_social)
+    # Romanized Hinglish conversation turns (CMU Hinglish DoG train), benign. Tagged
+    # "hinglish" so only the P02/P04/P09 heads see them (see HEADS).
+    hinglish = sorted({t["text"] for d in load("train", "dialogues_cmu_hinglish") for t in d["turns"]})
+    for text in hinglish:
+        n = normalise_turn("agent", text)
+        if not any(ps.search(n.sq) for ps in rules):
+            X.append(n.lex)
+            Y.append([])
+            D.append("hinglish")
+    return X, Y, D
 
 
 def _training_set(seed: int = 13, real: bool = True) -> tuple[list[str], list[list[str]], list[str]]:
@@ -154,7 +164,9 @@ def _training_set(seed: int = 13, real: bool = True) -> tuple[list[str], list[li
 # music/food assistant calls (realdata/results_test_v1.json). Trained on the
 # within-domain contrast (toxic vs normal HateXplain posts, plus synthetic) it
 # has to learn the abuse itself.
-HEADS = ((("P03",), ("synthetic", "social")), (("P02", "P04", "P09"), ("synthetic", "social", "service")))
+# Hinglish negatives go to the P02/P04/P09 heads only: there are no real Hinglish
+# abuse positives in training, so for the P03 head they would teach "Hinglish = benign".
+HEADS = ((("P03",), ("synthetic", "social")), (("P02", "P04", "P09"), ("synthetic", "social", "service", "hinglish")))
 
 # log-odds thresholds per label, chosen on realdata/val: ABCD dev and Taskmaster-2
 # hotels (reviewer load 1.4% / 2.2% of real calls), HateXplain and Civil Comments val (P03)

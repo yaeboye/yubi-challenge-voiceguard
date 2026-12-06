@@ -101,8 +101,8 @@ Labelled synthetic corpora (5,000 calls each, about 50% containing at least one 
 | **blind3 (out-of-distribution)** | **written after rules were frozen; never tuned on** | **0.999** [0.997, 1.000] | **0.899** [0.888, 0.909] | **0.946** | **0.04%** |
 | stress | 100% adversarial (ASR noise, homoglyphs, leetspeak, stretching) | 0.994 | 0.991 | 0.992 | 0.60% |
 
-- **Throughput:** 100,000 calls in 15.4 s, about **6,500 calls/s**, p50 0.86 ms, p99 1.73 ms per call. That's about 5,600× headroom over 100k calls/day. (On machines with fewer than 8 CPUs, `make run` replays half a day, 50k calls, to stay within its time budget; on a 4-vCPU GitHub runner the whole run takes about 100 s.)
-- **Cascade on blind3:** rules alone let 183 violating calls PASS silently. With the ML net, 115 do. The ML net sends 4.3% of clean synthetic calls to REVIEW; the per-label `THRESHOLDS` in `ml.py` are the cost knob.
+- **Throughput:** 100,000 calls in 16.0 s, about **6,250 calls/s**, p50 0.89 ms, p99 1.78 ms per call. That's about 5,400× headroom over 100k calls/day. (On machines with fewer than 8 CPUs, `make run` replays half a day, 50k calls, to stay within its time budget; on a 4-vCPU GitHub runner the whole run takes about 100 s.)
+- **Cascade on blind3:** rules alone let 183 violating calls PASS silently. With the ML net, 144 do (115 before Hinglish negatives were added to its training: a deliberate trade, fewer false alarms on real Hinglish speech for less recall on synthetic paraphrases). It sends 4.3% of clean synthetic calls to REVIEW; the per-label `THRESHOLDS` in `ml.py` are the cost knob.
 - **Ingest robustness:** with 2% malformed lines and 5% duplicate deliveries, 44 lines were quarantined and 107 duplicates dropped, and line conservation held.
 - Out-of-distribution recall is weakest on P02/P03 (novel paraphrases). That is where the ML and LLM tiers earn their keep. See `SUBMISSION.md §6–7`.
 
@@ -115,15 +115,16 @@ train/val only. Full protocol, licences and what was seen when: [`realdata/READM
 
 | Real test set | What it measures | Frozen system (synthetic-only) | After real-data tuning |
 |---|---|---|---|
-| ABCD: 1,004 real customer-service chats | calls sent to REVIEW (reviewer load) | 44.4% | **1.8%** |
-| Taskmaster-2 food + music: 1,500 real dialogues | calls sent to REVIEW | 44.0% | **3.9%** (v1: 50%, see below) |
-| **Taskmaster-2 movies / restaurants / sports: 1,500, never seen before the final version** | calls sent to REVIEW · false FLAG/FAIL | n/a | **3.5% · 0.27%** |
+| ABCD: 1,004 real customer-service chats | calls sent to REVIEW (reviewer load) | 44.4% | **1.3%** |
+| Taskmaster-2 food + music: 1,500 real dialogues | calls sent to REVIEW | 44.0% | **2.6%** (v1: 50%, see below) |
+| **Taskmaster-2 movies / restaurants / sports: 1,500, never seen before v2** | calls sent to REVIEW · false FLAG/FAIL | n/a | **2.3% · 0.33%** |
 | ABCD: FLAG/FAIL, adjudicated by hand | true violations / false alarms | | 37 / 3 (agents really ask for PINs and card numbers) |
 | HateXplain: 1,924 human-labelled posts | abuse (P03) precision / recall | 0.73 / 0.24 | **0.81 / 0.66** |
 | Civil Comments: 5,000 (cross-dataset) | abuse (P03) precision / recall | 0.71 / 0.08 | 0.79 / 0.09 |
 | deepset + Gandalf attacks vs Banking77 queries | injection-attempt precision / recall | 1.00 / 0.38 | unchanged |
-| **HiACC: 664 real spoken Hinglish transcripts (fresh)** | false FLAG/FAIL · REVIEW | n/a | **0% · 2.3%** |
-| CMU Hinglish conversations: 27 long chats (fresh) | calls sent to REVIEW | n/a | 85% (see below) |
+| HiACC: 664 real spoken Hinglish transcripts (adult) | false FLAG/FAIL · REVIEW | n/a | **0% · 0.6%** (2.3% before Hinglish negatives) |
+| CMU Hinglish conversations: 27 long chats | calls sent to REVIEW | n/a | **18.5%** (85% before Hinglish negatives; no longer blind) |
+| **HiACC: 372 children's Hinglish transcripts, never seen before the final version** | false FLAG/FAIL · REVIEW | n/a | **0% · 2.7%** |
 | Bohra et al. Hinglish hate tweets (opt-in `make hinglish`) | abuse precision / recall | 0.64 / 0.04 | 0.60 / 0.07 |
 
 What real data changed:
@@ -134,16 +135,20 @@ What real data changed:
   and a fresh domain held out for exactly this check confirms it (3.5%).
 - **Rules found real gaps:** PIN asks phrased as questions ("can I have your security pin"), slurs that annotators marked as
   abusive, and "police" as a band name or "refund police". All were fixed from train/val examples only.
-- **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09), injection attacks that don't use
-  stock phrases (recall 0.38), and **conversational romanized Hinglish**, where the ML net sends most long chats to
-  REVIEW because it has never seen Hinglish negatives. The LLM tier is meant for these.
+- **Hinglish:** the ML net first sent 85% of long Hinglish chats to REVIEW because it had never seen romanized Hinglish.
+  Benign Hinglish conversation turns (CMU Hinglish *train*) were added as negatives for the OTP/threat/misleading heads
+  only (the abuse head has no Hinglish positives, so they would teach it "Hinglish = benign"). Result: 18.5% on those
+  chats, and 2.7% with zero false FLAG/FAIL on children's Hinglish speech that was never seen before.
+- **Still weak:** abuse that uses no insult word (Civil Comments recall 0.09) and injection attacks that don't use
+  stock phrases (recall 0.38). The LLM tier is meant for these.
 
 ### Optional GPU tier: fine-tuned MuRIL ([`experiments/transformer/`](experiments/transformer/README.md))
 
 Does a 237M-parameter multilingual transformer beat the 12-second counter model? Fine-tuned on the same splits on an
-RTX 3050 (19 min) and scored once on the same locked tests: abuse recall **0.67 → 0.79** (HateXplain), **0.09 → 0.22**
-(Civil Comments), **0.07 → 0.16** (Hinglish hate), and ABCD reviewer load 1.8% → 0.8%. But its heads with only
-synthetic positives fire on unfamiliar text (31% of clean synthetic calls). It is not in `make run` (3.5 GB, GPU,
+RTX 3050 (15 min, with the Hinglish negatives) and scored on the same locked tests: abuse recall **0.67 → 0.77**
+(HateXplain), **0.09 → 0.18** (Civil Comments), **0.07 → 0.14** (Hinglish hate), and reviewer load 0.2% on ABCD and 1.3% on
+the blind children's Hinglish set. But its heads with only synthetic positives fire on unfamiliar text (31% of clean
+synthetic calls, 7% of Taskmaster-2). It is not in `make run` (3.5 GB, GPU,
 3-minute budget); it is a drop-in scorer (`ml_transformer.py`) and the documented upgrade path once real labelled
 call data exists.
 

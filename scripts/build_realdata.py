@@ -59,6 +59,12 @@ SOURCES = {
                            "35980c47995eb6fc1be10dac318c480af0168b87159a9ed12122bd705409f6b1", "CC-BY-4.0"),
     "cmu_hinglish_test.parquet": (f"{HF}/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/test-00000-of-00001.parquet",
                                   "75aac173d55983b24852fc30f097a60e11e9055cfef485b719e80f77d1c7767e", "CC-BY-SA-3.0"),
+    "cmu_hinglish_train.parquet": (f"{HF}/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/train-00000-of-00001.parquet",
+                                   "ce36a4aa054be82e6fc6857afa796fd1145b6544566e9151655b799ef17bf22a", "CC-BY-SA-3.0"),
+    "cmu_hinglish_validation.parquet": (f"{HF}/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/validation-00000-of-00001.parquet",
+                                        "b13707b2fde4203d77a10f7c0e6bfe6ea27ec8014dd7d7cd868ca67f1051cc35", "CC-BY-SA-3.0"),
+    "hiacc_child_manifest.csv": (f"{HF}/Trelis/hiacc-child-test-eval/resolve/19f4fda91183b889f642e1e16c88c7bbeda64dad/manifest.csv",
+                                 "f031b31383786e79c56bf7258601ae5acd4fa9cf4a11d28ffd4a999d0a7f0343", "CC-BY-4.0"),
 }
 
 
@@ -176,13 +182,24 @@ def main(raw: Path) -> None:
     _write("test2/dialogues_hiacc_adult.jsonl.gz",
            [{"id": f"hiacc-{r.id}", "flow": "hiacc", "turns": _dialogue([("agent", str(r.transcription))])}
             for r in hi.sort_values("id").itertuples()])
-    cm = pd.read_parquet(raw / "cmu_hinglish_test.parquet")
-    rows = []
-    for date, g in cm.sort_values("utcTimestamp").groupby("date", sort=True):
+    def cmu(name: str) -> list[dict]:
+        cm = pd.read_parquet(raw / name)
         sp = {"user2": "agent", "user1": "customer"}
-        rows.append({"id": f"cmu-hinglish-{date}", "flow": "cmu_dog",
-                     "turns": _dialogue([(sp.get(u, "customer"), t["hi_en"]) for u, t in zip(g.uid, g.translation)])})
-    _write("test2/dialogues_cmu_hinglish.jsonl.gz", rows)
+        return [{"id": f"cmu-hinglish-{date}", "flow": "cmu_dog",
+                 "turns": _dialogue([(sp.get(u, "customer"), t["hi_en"]) for u, t in zip(g.uid, g.translation)])}
+                for date, g in cm.sort_values("utcTimestamp").groupby("date", sort=True)]
+
+    _write("test2/dialogues_cmu_hinglish.jsonl.gz", cmu("cmu_hinglish_test.parquet"))
+
+    # Hinglish negatives, added after test2 showed the ML net sending 85% of CMU
+    # Hinglish chats to REVIEW: CMU train -> train, CMU validation -> val. The fresh
+    # blind check is HiACC children's speech (test3), never used before.
+    _write("train/dialogues_cmu_hinglish.jsonl.gz", cmu("cmu_hinglish_train.parquet"))
+    _write("val/dialogues_cmu_hinglish.jsonl.gz", cmu("cmu_hinglish_validation.parquet"))
+    ch = pd.read_csv(raw / "hiacc_child_manifest.csv")
+    _write("test3/dialogues_hiacc_child.jsonl.gz",
+           [{"id": f"hiacc-{r.id}", "flow": "hiacc_child", "turns": _dialogue([("agent", str(r.transcription))])}
+            for r in ch.sort_values("id").itertuples()])
 
     manifest = {"sources": {k: {"url": u, "sha256": s, "license": lic} for k, (u, s, lic) in SOURCES.items()},
                 "files": {p.relative_to(ROOT).as_posix(): _sha(p) for p in sorted(ROOT.rglob("*.jsonl.gz"))}}

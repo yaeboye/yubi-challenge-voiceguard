@@ -60,18 +60,18 @@ Docker, 8 workers. Brackets are 95% Wilson CIs.
 
 | Test set | Frozen | Tuned |
 |---|---|---|
-| ABCD service chats: calls sent to REVIEW | 44% | 1.8% |
-| **Fresh Taskmaster-2 domain (blind): REVIEW / false FLAG-FAIL** | – | **3.5% / 0.27%** |
+| ABCD service chats: calls sent to REVIEW | 44% | 1.3% |
+| **Fresh Taskmaster-2 domain (blind): REVIEW / false FLAG-FAIL** | – | **2.3% / 0.33%** |
 | HateXplain abuse precision / recall | 0.73 / 0.24 | 0.81 / 0.66 |
-| **Spoken Hinglish, HiACC (blind): false FLAG-FAIL / REVIEW** | – | **0% / 2.3%** |
+| **Children's spoken Hinglish (blind): false FLAG-FAIL / REVIEW** | – | **0% / 2.7%** |
 
 - ABCD alarms, hand-adjudicated: 37 true (agents ask for PINs), 3 false.
-- **Optional GPU tier:** fine-tuned MuRIL doubles hard-set abuse recall (Civil 0.09 → 0.22) but over-reviews unfamiliar text; not shipped (GPU, 3.5 GB). `experiments/transformer/`.
-- **Throughput:** 6,500 calls/s; p99 1.7 ms; 100k calls in 15 s.
-- **Honesty:** Blind-1/2 were spent on development; Blind-3 is reported. Real-data fixes were checked on never-scored sets; post-hoc results are labelled.
+- **Optional GPU tier:** fine-tuned MuRIL doubles hard-set abuse recall (Civil 0.09 → 0.18) but over-reviews unfamiliar text; not shipped (GPU, 3.5 GB). `experiments/transformer/`.
+- **Throughput:** 6,250 calls/s; p99 1.8 ms; 100k calls in 16 s.
+- **Honesty:** Blind-1/2 were spent on development; Blind-3 is reported. Real-data fixes were checked on never-scored sets.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-- **Weakness:** novel paraphrases (blind P02/P03 recall 0.56/0.60), abuse without insult words, injection attacks (recall 0.38), conversational Hinglish. Next: Hinglish training negatives, LLM sampling of PASS calls.
+- **Weakness:** novel paraphrases (blind P02/P03 recall 0.56/0.60), abuse without insult words, injection attacks (recall 0.38), long Hinglish chats (18% REVIEW). Next: real labelled calls, LLM sampling of PASS calls.
 - **At 10× (1M calls/day):**
   - Bottlenecks: single-node ingest/merge holding a day in memory; the streaming store's process lock; LLM cost of the REVIEW queue.
   - Remediation: Kafka keyed by `customer_id`, stateless workers on Postgres row-locked ledgers, streaming merge to object storage.

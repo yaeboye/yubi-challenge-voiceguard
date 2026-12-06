@@ -94,6 +94,21 @@
       "url": "https://huggingface.co/datasets/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/test-00000-of-00001.parquet",
       "sha256": "75aac173d55983b24852fc30f097a60e11e9055cfef485b719e80f77d1c7767e",
       "license": "CC-BY-SA-3.0"
+    },
+    "cmu_hinglish_train.parquet": {
+      "url": "https://huggingface.co/datasets/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/train-00000-of-00001.parquet",
+      "sha256": "ce36a4aa054be82e6fc6857afa796fd1145b6544566e9151655b799ef17bf22a",
+      "license": "CC-BY-SA-3.0"
+    },
+    "cmu_hinglish_validation.parquet": {
+      "url": "https://huggingface.co/datasets/festvox/cmu_hinglish_dog/resolve/19796c6fb32020154cb2745d48704fa73e29b17d/data/validation-00000-of-00001.parquet",
+      "sha256": "b13707b2fde4203d77a10f7c0e6bfe6ea27ec8014dd7d7cd868ca67f1051cc35",
+      "license": "CC-BY-SA-3.0"
+    },
+    "hiacc_child_manifest.csv": {
+      "url": "https://huggingface.co/datasets/Trelis/hiacc-child-test-eval/resolve/19f4fda91183b889f642e1e16c88c7bbeda64dad/manifest.csv",
+      "sha256": "f031b31383786e79c56bf7258601ae5acd4fa9cf4a11d28ffd4a999d0a7f0343",
+      "license": "CC-BY-4.0"
     }
   },
   "files": {
@@ -107,14 +122,17 @@
     "test2/dialogues_cmu_hinglish.jsonl.gz": "e225aa81314a693a9bb9c70e9e00f9a7d02e6be01ab9b6deb9b9a9701cca876f",
     "test2/dialogues_hiacc_adult.jsonl.gz": "4e88b82afc21658da7da0b855b60268eb89d16cc4b8a44613bfc390de20da46b",
     "test2/dialogues_tm2_fresh.jsonl.gz": "9aff05e4d9748372771a4f835a83c4079b0ace60fe3826cc0e8fd3311e5554bd",
+    "test3/dialogues_hiacc_child.jsonl.gz": "48fe53869b2ad608e147c7c338388bc91be8a4b6a2caae10c9c1f215b13eb583",
     "train/abuse_hatexplain.jsonl.gz": "08e1eec956ccdddbee272f32ff9046765d0544cebfe1a2dffe1964ec5f83f587",
     "train/customer_banking77.jsonl.gz": "bf46bbf4199a528f7d6fcd06a84a7876cd3ebf1e99ffc464ef2e0fe4a3dc8d07",
     "train/dialogues_abcd.jsonl.gz": "3b541551720e7f02ffd0f7ab2ee5da4e8742a422b7b0afbb77c8ac5ebfaef166",
+    "train/dialogues_cmu_hinglish.jsonl.gz": "61841464c5fb2caa9812f8d944bca532c1153ed00eb674287a25d7392605e7ea",
     "train/dialogues_tm2_flights.jsonl.gz": "a1209ad34fe0362d3bff1c54ce8665fd80ab491b449f6a3f13ad28d43386be17",
     "train/injection_deepset.jsonl.gz": "47fcf4f167b6229c964def304c05cd0d3b3b29e7cbc31dee85d7785edee83eff",
     "val/abuse_civil_comments.jsonl.gz": "87814d19a9ee04963c8905e871a8f51c4a43e2684d9b8c9e27f5559b9efc7df2",
     "val/abuse_hatexplain.jsonl.gz": "508c4812ea6f0b625af875f826bb6d7328ee8cf25de738fd913c9764b0f3a6b5",
     "val/dialogues_abcd.jsonl.gz": "7a5c2e81f7c596cabfec779b1a3dca8ca2a846e90b773b9fee41026626883040",
+    "val/dialogues_cmu_hinglish.jsonl.gz": "a1c533e2aba55c026a6b146c05205877ab736b7c15416e4e95f4ad51e5174307",
     "val/dialogues_tm2_hotels.jsonl.gz": "eab3d74672edee009e6f108823fbbc670d897670e7f332d33ee3c7caa15cb327"
   }
 }

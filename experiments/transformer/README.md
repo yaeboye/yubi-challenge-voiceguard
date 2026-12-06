@@ -28,24 +28,28 @@ pre-trained with masked-language modelling only, so its `[CLS]` vector is degene
 (cosine 0.9998 between "you are an idiot" and "thank you so much"). Fix: mean pooling over
 tokens + LayerNorm + a 30x higher learning rate for the new head.
 
-## Results (`realdata/results_transformer.json`)
+## Results (`realdata/results_transformer.json`, both models retrained with Hinglish negatives)
 
 | Locked test set | Complement NB (default) | MuRIL (GPU) |
 |---|---|---|
-| HateXplain abuse F1 (recall) | 0.731 (0.67) | **0.798 (0.79)** |
-| Civil Comments abuse F1 (recall) | 0.158 (0.09) | **0.329 (0.22)** |
-| Hinglish hate tweets F1 (recall), opt-in | 0.124 (0.07) | **0.236 (0.16)** |
-| ABCD calls sent to REVIEW | 1.8% | **0.8%** |
-| HiACC spoken Hinglish to REVIEW | 2.3% | **1.8%** |
-| Taskmaster-2 food/music to REVIEW | **3.9%** | 6.4% |
-| CMU Hinglish conversations to REVIEW | 85% | 81% |
-| Synthetic blind-3: silent misses / clean REVIEW | 115 / **4.3%** | **73** / 31% |
+| HateXplain abuse F1 (recall) | 0.731 (0.67) | **0.790 (0.77)** |
+| Civil Comments abuse F1 (recall) | 0.158 (0.09) | **0.287 (0.18)** |
+| Hinglish hate tweets F1 (recall), opt-in | 0.124 (0.07) | **0.218 (0.14)** |
+| ABCD calls sent to REVIEW | 1.3% | **0.2%** |
+| HiACC adult spoken Hinglish to REVIEW | 0.6% | **0.15%** |
+| **HiACC children's Hinglish (blind test3) to REVIEW** | 2.7% | **1.3%** |
+| Taskmaster-2 food/music / fresh domains to REVIEW | **2.6% / 2.3%** | 6.6% / 7.2% |
+| CMU Hinglish conversations to REVIEW (not blind) | **18.5%** | 26% |
+| Synthetic blind-3: silent misses / clean REVIEW | 144 / **4.3%** | **71** / 31% |
 
-**Verdict:** MuRIL is clearly better at abuse, the one policy with real labelled data
+The first round (before Hinglish negatives) is in git history: MuRIL 0.79 / 0.22 / 0.16 abuse recall, CMU Hinglish 81%
+REVIEW; the default net 85%. A threshold floor at logit 0 was added for the retrain after the first run's heads fell to
+the bottom of the search grid.
+
+**Verdict (unchanged after the retrain):** MuRIL is clearly better at abuse, the one policy with real labelled data
 (recall roughly doubles on the hard sets). Its OTP/threat/misleading heads had only ~105
 synthetic positives each; English val never triggered them, so their thresholds fell to the
 bottom of the search grid and they fire on unfamiliar text (31% of clean synthetic calls,
 52 Hinglish turns). A hybrid (MuRIL for P03, NB for the rest) was scored **post-hoc, not
-blind**, and did not fix reviewer load either. The default stays the CPU net; MuRIL is the
-documented upgrade path once real labelled call data exists. Neither model handles
-conversational romanized Hinglish: that needs Hinglish negatives in training.
+blind** (results in commit `f266115`), and did not fix reviewer load either. The default stays the CPU net; MuRIL is the
+documented upgrade path once real labelled call data exists.

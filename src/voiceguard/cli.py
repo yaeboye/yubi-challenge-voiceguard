@@ -153,12 +153,15 @@ def cmd_demo(a: argparse.Namespace) -> None:
         bench["real_data"] = rr
         for line in summary_lines(rr):
             print(f"   {line}")
-    if (REALDATA / "test2").is_dir():
-        step("real data, fresh domain never scored before v2: Taskmaster-2 movies / restaurants / sports")
-        r2 = real_run(out / "real_test2", W, a.policy, split="test2")
+    for split, what in (("test2", "fresh domains: Taskmaster-2 movies/restaurants/sports, HiACC + CMU Hinglish"),
+                        ("test3", "blind check after Hinglish negatives: HiACC children's speech")):
+        if not (REALDATA / split).is_dir():
+            continue
+        step(f"real data, {split} ({what})")
+        r2 = real_run(out / f"real_{split}", W, a.policy, split=split)
         alarms = {n: d.pop("samples") for n, d in r2["dialogues"].items()}
-        (out / "real_test2" / "dialogue_alarms.json").write_text(json.dumps(alarms, indent=1, ensure_ascii=False), encoding="utf-8")
-        bench["real_data_test2"] = r2
+        (out / f"real_{split}" / "dialogue_alarms.json").write_text(json.dumps(alarms, indent=1, ensure_ascii=False), encoding="utf-8")
+        bench[f"real_data_{split}"] = r2
         for line in summary_lines(r2):
             print(f"   {line}")
 
@@ -212,7 +215,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
         mi = ev["micro"]
         print(f"{name:<20} micro P={mi['precision']:.3f} R={mi['recall']:.3f} F1={mi['f1']:.3f} "
               f"| call-level false-alarm rate {ev['call_level']['false_alarm_rate']:.4f}")
-    for key in ("real_data", "real_data_test2"):
+    for key in ("real_data", "real_data_test2", "real_data_test3"):
         for line in summary_lines(bench[key]) if key in bench else []:
             print(f"real: {line}")
     t = bench["throughput"]

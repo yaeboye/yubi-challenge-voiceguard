@@ -457,6 +457,15 @@
      "note": "movie plot narrated in Hinglish (\"giraftaar kiya jata hai aur jail bheja jata hai\")"
     }
    ]
+  },
+  "dialogues_hiacc_child": {
+   "calls": 372,
+   "alarms": 0,
+   "true_violations": 0,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alarm_precision": null,
+   "alarms_detail": []
   }
  }
 }

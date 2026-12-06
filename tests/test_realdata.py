@@ -48,7 +48,7 @@ def test_ml_training_never_reads_test_split(monkeypatch):
     monkeypatch.setattr(realeval, "load", spy)
     X, _, domains = ml._training_set()
     assert seen and set(seen) == {"train"}
-    assert len(X) > 10_000 and {"synthetic", "social", "service"} <= set(domains)
+    assert len(X) > 10_000 and {"synthetic", "social", "service", "hinglish"} <= set(domains)
 
 
 def test_real_texts_become_valid_calls():
